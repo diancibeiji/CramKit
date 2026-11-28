@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CramKit · 线性代数</title>
+<style>
+:root{
+  --accent:#0d9488; --accent-2:#0891b2; --accent-soft:#e6f7f5;
+  --bg:#f4f8f8; --panel:#fff; --panel-2:#f8fcfc;
+  --ink:#0d1a1a; --ink-2:#44595a; --ink-3:#7f9496;
+  --line:#e2ecec; --line-2:#eef5f5;
+  --code-bg:#0f1e20; --code-ink:#e3f2f1;
+  --ok:#0f9d58; --ok-bg:#e9f8f0; --bad:#e03131; --bad-bg:#fdeeee;
+  --shadow:0 1px 2px rgba(10,40,40,.05), 0 10px 30px -18px rgba(10,40,40,.22);
+  --radius:16px;
+}
+html[data-theme="dark"]{
+  --accent:#2dd4bf; --accent-2:#38bdf8; --accent-soft:#12312f;
+  --bg:#0a1315; --panel:#111d1f; --panel-2:#142225;
+  --ink:#eaf6f5; --ink-2:#a9c1c2; --ink-3:#718b8d;
+  --line:#1f3134; --line-2:#192a2d;
+  --code-bg:#060f10; --code-ink:#dcefee;
+  --ok:#4ade80; --ok-bg:#12291d; --bad:#fb7185; --bad-bg:#2a1620;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  font-size:15.5px;line-height:1.78;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--accent);color:#fff}
+.wrap{display:grid;grid-template-columns:248px minmax(0,1fr);max-width:1280px;margin:0 auto}
+.side{position:sticky;top:0;height:100vh;padding:28px 18px 24px 26px;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;gap:18px;background:linear-gradient(180deg,var(--panel) 0%,var(--bg) 100%)}
+html[data-theme="dark"] .side{background:linear-gradient(180deg,#0f1a1c,var(--bg))}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .dot{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;box-shadow:0 6px 14px -8px var(--accent)}
+.brand b{font-size:15px;letter-spacing:.02em}
+.brand span{display:block;font-size:11px;color:var(--ink-3);letter-spacing:.16em;text-transform:uppercase;line-height:1.2}
+.nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;margin:0 -8px;padding:0 8px}
+.nav a{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:9px;font-size:13.5px;
+  color:var(--ink-2);transition:.18s}
+.nav a i{font-style:normal;font-size:11px;color:var(--ink-3);min-width:16px;font-variant-numeric:tabular-nums}
+.nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.nav a.on{background:var(--accent-soft);color:var(--accent);font-weight:650}
+.nav a.on i{color:var(--accent)}
+.side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+.ring-row{display:flex;align-items:center;gap:12px}
+.ring{--p:0;width:52px;height:52px;border-radius:50%;flex:0 0 auto;
+  background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative}
+.ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--panel)}
+.ring b{position:relative;font-size:12.5px;font-variant-numeric:tabular-nums}
+.side-foot p{margin:0;font-size:11.5px;color:var(--ink-3);line-height:1.6}
+.side-foot strong{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:2px}
+.mini-btn{margin-top:10px;width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);
+  font:inherit;font-size:12px;padding:6px;border-radius:8px;cursor:pointer;transition:.18s}
+.mini-btn:hover{border-color:var(--accent);color:var(--accent)}
+main{padding:0 40px 100px;min-width:0}
+.topbar{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;padding:14px 0 12px;
+  background:linear-gradient(180deg,var(--bg) 65%,transparent);backdrop-filter:blur(6px)}
+.search{flex:1;min-width:0;position:relative}
+.search input{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;
+  padding:9px 12px 9px 34px;font:inherit;font-size:13.5px;outline:none;transition:.2s}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.45}
+.icon-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink-2);width:36px;height:36px;
+  border-radius:10px;display:grid;place-items:center;cursor:pointer;transition:.18s}
+.icon-btn:hover{color:var(--accent);border-color:var(--accent)}
+.ghost-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink-2);height:36px;padding:0 12px;
+  border-radius:10px;font:inherit;font-size:13px;cursor:pointer;transition:.18s;white-space:nowrap}
+.ghost-btn:hover{color:var(--accent);border-color:var(--accent)}
+a.ghost-btn{display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:38px 36px 30px;margin:8px 0 34px;
+  background:radial-gradient(120% 140% at 0% 0%,var(--accent-soft) 0%,var(--panel) 55%);
+  border:1px solid var(--line);box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;right:-60px;top:-70px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,var(--accent),transparent 62%);opacity:.16;filter:blur(6px)}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;margin-bottom:12px}
+.kicker::before{content:"";width:22px;height:2px;background:var(--accent);border-radius:2px}
+.hero h1{margin:0 0 10px;font-size:clamp(30px,3.6vw,44px);line-height:1.15;letter-spacing:-.02em;font-weight:820}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{margin:0;color:var(--ink-2);font-size:15px;max-width:56ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;position:relative;z-index:1}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:104px}
+.stat b{display:block;font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat span{font-size:11.5px;color:var(--ink-3)}
+section{margin-bottom:52px;scroll-margin-top:76px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.sec-num{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.1em;border:1px solid var(--accent);
+  border-radius:6px;padding:1px 6px;line-height:1.5;opacity:.9}
+.sec-head h2{margin:0;font-size:22px;letter-spacing:-.01em;font-weight:780}
+.sec-note{color:var(--ink-3);font-size:13px;margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;
+  box-shadow:var(--shadow);margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:16.5px;font-weight:720;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.card h3 .tag{font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent)}
+.card p{margin:8px 0;color:var(--ink-2)}
+.card p strong,.card li strong{color:var(--ink);font-weight:700}
+.lead{font-size:14.5px;color:var(--ink-2)}
+ul,ol{margin:8px 0;padding-left:1.25em;color:var(--ink-2)}
+li{margin:5px 0}
+li::marker{color:var(--accent);font-size:.9em}
+.tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.tnode{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel-2);position:relative;transition:.2s}
+.tnode:hover{border-color:var(--accent);transform:translateY(-2px)}
+.tnode b{display:block;font-size:14px;margin-bottom:6px}
+.tnode b em{font-style:normal;color:var(--accent);font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.tnode ul{margin:0;padding-left:1.05em;font-size:12.5px;line-height:1.7}
+.tnode .w{position:absolute;right:12px;top:12px;font-size:10.5px;color:var(--ink-3);border:1px dashed var(--line);
+  padding:0 6px;border-radius:20px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:10px}
+.fx{background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;font-size:14px}
+.fx .lbl{quotes:none;font-size:11.5px;color:var(--ink-3);margin-bottom:6px;display:block}
+.fx .body{font-family:"Cambria Math","Latin Modern Math",Georgia,"Times New Roman",serif;font-size:15px;
+  font-style:italic;color:var(--ink);line-height:1.9;word-break:break-word}
+.fx .body b{font-style:normal;font-weight:600;font-family:inherit}
+.frac{display:inline-flex;flex-direction:column;vertical-align:-.55em;text-align:center;margin:0 .2em;font-size:.94em;line-height:1.2}
+.frac .n{border-bottom:1.2px solid currentColor;padding:0 .3em}
+.frac .d{padding:0 .3em}
+sup,sub{font-size:.72em;font-style:normal}
+.ex .qbox{background:var(--panel-2);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:14.5px}
+.ex .qbox .idx{font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.08em;margin-right:6px}
+details{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+details summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--accent);list-style:none;display:inline-flex;
+  align-items:center;gap:6px;user-select:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";font-size:11px;transition:.2s;display:inline-block}
+details[open] summary::before{transform:rotate(90deg)}
+details .ans{margin-top:8px;font-size:14px;color:var(--ink-2);background:var(--panel-2);border-radius:10px;padding:12px 14px}
+details .ans p:first-child{margin-top:0}
+details .ans p:last-child{margin-bottom:0}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 18px;overflow-x:auto;
+  font-family:"JetBrains Mono","Cascadia Code",Consolas,"SF Mono",Menlo,monospace;font-size:12.8px;line-height:1.75;margin:12px 0}
+code{font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:.92em;background:var(--accent-soft);
+  color:var(--accent);padding:1px 5px;border-radius:4px}
+pre code{background:none;color:inherit;padding:0;font-size:1em}
+.cmt{color:#7f9b9b;font-style:italic}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0}
+.tbl th,.tbl td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{background:var(--panel-2);font-size:12px;letter-spacing:.04em;color:var(--ink-2);font-weight:700}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.quiz{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:8px 24px 20px;box-shadow:var(--shadow)}
+.quiz-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 4px;
+  position:sticky;top:0;background:var(--panel);z-index:2;border-bottom:1px solid var(--line-2);margin-bottom:6px}
+.quiz-head b{font-size:14px}
+.score{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.score b{color:var(--accent);font-size:15px}
+.q{padding:18px 0;border-bottom:1px dashed var(--line)}
+.q:last-child{border-bottom:0}
+.q-t{font-size:14.5px;font-weight:650;margin:0 0 10px;line-height:1.8}
+.q-t .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;
+  background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:800;margin-right:8px;vertical-align:1px}
+.opts{display:grid;gap:7px}
+.opt{text-align:left;font:inherit;font-size:14px;padding:9px 13px;border-radius:9px;border:1px solid var(--line);
+  background:var(--panel-2);color:var(--ink-2);cursor:pointer;transition:.16s;display:flex;gap:9px;align-items:flex-start}
+.opt:hover:not(.done){border-color:var(--accent);color:var(--ink);transform:translateX(2px)}
+.opt span.k{font-size:11.5px;font-weight:800;color:var(--ink-3);min-width:14px}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:600}
+.opt.ok span.k{color:var(--ok)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt.no span.k{color:var(--bad)}
+.opt.done{cursor:default}
+.q .why{font-size:13px;color:var(--ink-2);background:var(--panel-2);border-radius:9px;padding:10px 12px;margin-top:8px;display:none}
+.q.revealed .why{display:block}
+.callout{border-radius:12px;padding:13px 16px;font-size:13.8px;line-height:1.75;margin:12px 0;
+  background:var(--accent-soft);border-left:3px solid var(--accent);color:var(--ink-2)}
+.callout b{color:var(--ink)}
+.callout.warn{background:var(--bad-bg);border-left-color:var(--bad)}
+.callout.warn b{color:var(--bad)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel-2);cursor:pointer;font-size:13.5px;transition:.16s;margin-bottom:7px}
+.chk:hover{border-color:var(--accent)}
+.chk input{margin:4px 0 0;accent-color:var(--accent);width:15px;height:15px;flex:0 0 auto}
+.chk.done{opacity:.5}
+.chk.done span{text-decoration:line-through}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.day{border:1px solid var(--line);border-radius:12px;padding:15px 17px;background:var(--panel)}
+.day b{display:block;font-size:13.5px;margin-bottom:2px}
+.day u{text-decoration:none;font-size:11px;letter-spacing:.1em;color:var(--accent);font-weight:800}
+.day ul{padding-left:1.1em;font-size:12.8px;margin:8px 0 0}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding:24px 0 8px;border-top:1px solid var(--line)}
+.hidden{display:none!important}
+.mat{display:inline-flex;align-items:center;vertical-align:middle;margin:0 .2em;font-family:"Cambria Math",Georgia,serif;font-style:italic}
+.mat .lb,.mat .rb{font-style:normal;font-weight:300;font-size:2.4em;line-height:.85;opacity:.65;transform:scaleY(1.5)}
+.mat table{border-collapse:collapse;margin:0 .1em}
+.mat td{padding:1px 6px;text-align:center;font-size:.92em}
+@media (max-width:560px){
+  #print{display:none}
+  .stats{display:grid;grid-template-columns:1fr 1fr}
+  .topbar{gap:8px}
+  .ghost-btn{padding:0 9px;font-size:12px}
+}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:18px 20px;
+    flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;min-width:0;max-width:100%}
+  .nav{flex-direction:row;overflow-x:auto;gap:4px;width:100%;min-width:0;max-width:100%;margin:0;padding:0 0 4px}
+  .nav a{white-space:nowrap;font-size:12.5px}
+  .side-foot{margin:0;border:0;padding:0}
+  .ring{width:40px;height:40px}
+  main{padding:0 18px 80px}
+  .two{grid-template-columns:1fr}
+  .hero{padding:26px 22px}
+}
+@media print{
+  .side,.topbar,.mini-btn,footer{display:none}
+  .wrap{display:block;max-width:none}
+  main{padding:0}
+  body{background:#fff;font-size:11pt}
+  .card,.quiz,.hero{box-shadow:none;break-inside:avoid}
+  .q .why{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <a class="brand" href="index.html">
+      <div class="dot">λ</div>
+      <div><b>线性代数</b><span>CramKit · Linear Algebra</span></div>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#map"><i>00</i>考点地图</a>
+      <a href="#det"><i>01</i>行列式</a>
+      <a href="#mat"><i>02</i>矩阵与逆</a>
+      <a href="#rank"><i>03</i>向量组与秩</a>
+      <a href="#eq"><i>04</i>线性方程组</a>
+      <a href="#eigen"><i>05</i>特征值与对角化</a>
+      <a href="#quad"><i>06</i>二次型</a>
+      <a href="#formula"><i>07</i>结论速查</a>
+      <a href="#trap"><i>08</i>易错清单</a>
+      <a href="#quiz"><i>09</i>自测 10 题</a>
+      <a href="#plan"><i>10</i>三日冲刺</a>
+    </nav>
+    <div class="side-foot">
+      <div class="ring-row">
+        <div class="ring" id="ring"><b id="pct">0%</b></div>
+        <div><strong>掌握度</strong><p id="cnt">0 / 0 项已打勾</p></div>
+      </div>
+      <button class="mini-btn" id="reset">重置勾选记录</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <a class="ghost-btn" href="index.html">← 首页</a>
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="search" placeholder="搜索考点，如：秩 / 基础解系 / 正定">
+      </div>
+      <button class="ghost-btn" id="print">打印 / 存 PDF</button>
+      <button class="icon-btn" id="theme" title="切换深色模式">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+
+    <header class="hero">
+      <div class="kicker">期末冲刺 · 科目二</div>
+      <h1>线性 <em>代数</em></h1>
+      <p class="sub">线代不是"背公式"，而是<b>一条主线</b>：矩阵的秩决定方程组解的结构，方程组解的结构长成特征向量，特征向量再决定能不能对角化。把这条线捋直，题就通了。</p>
+      <div class="stats">
+        <div class="stat"><b>1 个</b><span>核心概念：秩</span></div>
+        <div class="stat"><b>6 大</b><span>题型模块</span></div>
+        <div class="stat"><b>10 题</b><span>在线自测</span></div>
+        <div class="stat"><b>3 天</b><span>冲刺路径</span></div>
+      </div>
+    </header>
+
+    <!-- 00 -->
+    <section id="map">
+      <div class="sec-head"><span class="sec-num">00</span><h2>考点地图</h2></div>
+      <p class="sec-note">线代考试有个特点：<b>会就是会，不会就是零分</b>。所以每一块都要打通，不能跳。</p>
+      <div class="tree">
+        <div class="tnode"><span class="w">10–15 分</span><b><em>01</em>行列式</b>
+          <ul><li>性质与展开定理</li><li>范德蒙德行列式</li><li>|kA|、|A*|、|AB|</li><li>克拉默法则</li></ul></div>
+        <div class="tnode"><span class="w">15–20 分</span><b><em>02</em>矩阵</b>
+          <ul><li>逆矩阵（伴随 / 初等变换）</li><li>矩阵方程 AX = B</li><li>秩的计算与不等式</li><li>分块矩阵</li></ul></div>
+        <div class="tnode"><span class="w">10–15 分</span><b><em>03</em>向量组</b>
+          <ul><li>线性相关判定</li><li>极大无关组</li><li>向量组的秩</li><li>等价向量组</li></ul></div>
+        <div class="tnode"><span class="w">20–25 分</span><b><em>04</em>方程组</b>
+          <ul><li>解的判定（r 对比 n）</li><li>基础解系</li><li>通解结构</li><li>含参数讨论</li></ul></div>
+        <div class="tnode"><span class="w">20–25 分</span><b><em>05</em>特征值</b>
+          <ul><li>特征值 / 特征向量</li><li>相似对角化</li><li>实对称正交对角化</li><li>求 A<sup>n</sup></li></ul></div>
+        <div class="tnode"><span class="w">10–15 分</span><b><em>06</em>二次型</b>
+          <ul><li>标准形（正交 / 配方）</li><li>惯性定理</li><li>正定性判定</li><li>合同关系</li></ul></div>
+      </div>
+      <div class="callout"><b>复习顺序建议：</b>秩 → 方程组 → 特征值 → 二次型。因为后三块全都建立在"秩"上。行列式和矩阵运算属于基本功，随时穿插练。</div>
+    </section>
+
+    <!-- 01 -->
+    <section id="det">
+      <div class="sec-head"><span class="sec-num">01</span><h2>行列式</h2></div>
+      <p class="sec-note">纯计算题，但有固定套路：先造零，再展开，或直接化三角。</p>
+
+      <div class="card">
+        <h3>七条性质 <span class="tag">计算的依据</span></h3>
+        <ul>
+          <li><b>转置不变：</b>|A<sup>T</sup>| = |A|。所以"行"的性质对"列"全部成立。</li>
+          <li><b>交换两行（列）变号。</b></li>
+          <li><b>某行乘 k，行列式乘 k：</b>注意 |kA| = k<sup>n</sup>|A|，是每行都提一个 k。</li>
+          <li><b>两行成比例（含相等）⇒ 行列式为 0。</b></li>
+          <li><b>某行加上另一行的 k 倍，行列式不变</b>——这是造零的主力。</li>
+          <li><b>可拆性：</b>某行是两组数之和，可拆成两个行列式之和。</li>
+          <li><b>展开定理：</b>|A| = Σ<sub>j</sub> a<sub>ij</sub>A<sub>ij</sub>（沿任一行/列）；异行代数余子式加权和为 0。</li>
+        </ul>
+        <div class="callout"><b>操作顺序：</b>看到数字行列式，先用"某行加另一行倍数"造出尽可能多的 0，再沿 0 最多的那行（列）展开。三阶以上千万别硬套对角线法则（那只对二、三阶有效）。</div>
+      </div>
+
+      <div class="card">
+        <h3>必记的特殊行列式</h3>
+        <div class="fgrid">
+          <div class="fx"><span class="lbl">上 / 下三角</span><div class="body">|A| = a<sub>11</sub>a<sub>22</sub>⋯a<sub>nn</sub></div></div>
+          <div class="fx"><span class="lbl">分块对角</span><div class="body">|diag(A,B)| = |A|·|B|</div></div>
+          <div class="fx"><span class="lbl">副对角线</span><div class="body">|A| = (−1)<sup>n(n−1)/2</sup> a<sub>1n</sub>⋯a<sub>n1</sub></div></div>
+          <div class="fx"><span class="lbl">范德蒙德</span><div class="body">∏<sub>1≤i&lt;j≤n</sub>(x<sub>j</sub> − x<sub>i</sub>)</div></div>
+        </div>
+        <p class="lead">范德蒙德行列式：第 i 行是 <span class="fx-inline">1, x<sub>i</sub>, x<sub>i</sub><sup>2</sup>, …, x<sub>i</sub><sup>n−1</sup></span>。结论是"所有后者减前者的连乘"，<b>互异则不为零</b>。</p>
+      </div>
+
+      <div class="card">
+        <h3>与矩阵运算的联动公式 <span class="tag">选择题高频</span></h3>
+        <div class="fgrid">
+          <div class="fx"><span class="lbl">乘积</span><div class="body">|AB| = |A|·|B|</div></div>
+          <div class="fx"><span class="lbl">数乘</span><div class="body">|kA| = k<sup>n</sup>|A| &nbsp;(A 为 n 阶)</div></div>
+          <div class="fx"><span class="lbl">逆</span><div class="body">|A<sup>−1</sup>| = 1/|A|</div></div>
+          <div class="fx"><span class="lbl">伴随</span><div class="body">|A*| = |A|<sup>n−1</sup></div></div>
+        </div>
+        <div class="callout warn"><b>最常见的错：</b>把 <span class="fx-inline">|A+B|</span> 当成 <span class="fx-inline">|A|+|B|</span>。行列式对加法<b>没有</b>分配律，这是必考陷阱。</div>
+      </div>
+
+      <div class="card ex">
+        <h3>例题：造零再展开</h3>
+        <div class="qbox"><span class="idx">例</span>计算 D = | 1 2 3 ; 2 3 1 ; 3 1 2 |（三阶）</div>
+        <details><summary>看解析</summary><div class="ans">
+          <p>三阶可以直接用对角线法则：1·3·2 + 2·1·3 + 3·2·1 − 3·3·3 − 2·2·2 − 1·1·1</p>
+          <p>= 6 + 6 + 6 − 27 − 8 − 1 = <b>−18</b>。</p>
+          <p>若用造零法：第 2 行减第 1 行、第 3 行减第 1 行，得 | 1 2 3 ; 1 1 −2 ; 2 −1 −1 |，再展开同样得 −18。三阶以上必须用造零法。</p>
+        </div></details>
+      </div>
+      <label class="chk"><input type="checkbox" data-k="a1"><span>七条性质会用于造零，三阶以上不用对角线法则</span></label>
+      <label class="chk"><input type="checkbox" data-k="a2"><span>|kA| = k<sup>n</sup>|A|、|A*| = |A|<sup>n−1</sup> 不会记混</span></label>
+    </section>
+
+    <!-- 02 -->
+    <section id="mat">
+      <div class="sec-head"><span class="sec-num">02</span><h2>矩阵与逆矩阵</h2></div>
+      <p class="sec-note">这一章的核心问题只有一个：<b>A 可不可逆？可逆怎么求？</b></p>
+
+      <div class="card">
+        <h3>A 可逆的等价条件 <span class="tag">一题多问的根</span></h3>
+        <p>以下命题对 n 阶方阵 A <b>完全等价</b>，考试里经常让你"换一种说法"：</p>
+        <ul>
+          <li>|A| ≠ 0（非奇异）</li>
+          <li>r(A) = n（满秩）</li>
+          <li>A 的列（行）向量组线性无关</li>
+          <li>齐次方程组 Ax = 0 只有零解</li>
+          <li>非齐次 Ax = b 对任意 b 都有唯一解</li>
+          <li>A 的特征值全不为 0</li>
+          <li>A 与单位矩阵 E 等价（可经初等变换化为 E）</li>
+        </ul>
+        <div class="callout"><b>做题时怎么用：</b>题目给"r(A)=n"，你就该马上想到"|A|≠0"，进而"可逆"、"能左乘右乘消掉"。很多证明题就是靠这一步破的。</div>
+      </div>
+
+      <div class="card">
+        <h3>求逆的两条路</h3>
+        <p><strong>① 伴随矩阵法（二阶最好用）：</strong></p>
+        <div class="fx" style="max-width:380px"><div class="body">A<sup>−1</sup> = <span class="frac"><span class="n">1</span><span class="d">|A|</span></span> A*，&nbsp; AA* = A*A = |A|E</div></div>
+        <p class="lead">二阶速记：主对角线交换、副对角线变号，再除以行列式。<b>A* 的元素是代数余子式，注意要转置。</b></p>
+        <p style="margin-top:14px"><strong>② 初等行变换法（三阶以上必用）：</strong></p>
+        <div class="fx" style="max-width:400px"><div class="body">[ A | E ] &nbsp;──初等行变换──▶&nbsp; [ E | A<sup>−1</sup> ]</div></div>
+        <div class="callout warn"><b>只做行变换！</b>求逆时左右两边必须同步做同一种行变换；一旦混入列变换，答案必错。</div>
+      </div>
+
+      <div class="card">
+        <h3>矩阵方程三种形态</h3>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>方程</th><th>解法</th><th>注意</th></tr>
+          <tr><td>AX = B</td><td>X = A<sup>−1</sup>B，或对 [A|B] 作行变换</td><td>左乘 A<sup>−1</sup></td></tr>
+          <tr><td>XA = B</td><td>X = BA<sup>−1</sup></td><td>右乘，顺序不能反</td></tr>
+          <tr><td>AXB = C</td><td>X = A<sup>−1</sup>CB<sup>−1</sup></td><td>先左后右，两边夹</td></tr>
+        </table></div>
+        <div class="callout warn"><b>AB ≠ BA！</b>所以 <span class="fx-inline">(AB)<sup>−1</sup> = B<sup>−1</sup>A<sup>−1</sup></span>，顺序必须反过来。写反了整题作废。</div>
+      </div>
+
+      <div class="card">
+        <h3>秩的不等式 <span class="tag">证明题常客</span></h3>
+        <div class="fgrid">
+          <div class="fx"><span class="lbl">乘积降秩</span><div class="body">r(AB) ≤ min{r(A), r(B)}</div></div>
+          <div class="fx"><span class="lbl">和的秩</span><div class="body">r(A+B) ≤ r(A) + r(B)</div></div>
+          <div class="fx"><span class="lbl">可逆不变</span><div class="body">P, Q 可逆 ⇒ r(PAQ) = r(A)</div></div>
+          <div class="fx"><span class="lbl">零积</span><div class="body">AB = 0 ⇒ r(A) + r(B) ≤ n</div></div>
+          <div class="fx"><span class="lbl">转置</span><div class="body">r(A) = r(A<sup>T</sup>) = r(A<sup>T</sup>A)</div></div>
+          <div class="fx"><span class="lbl">伴随</span><div class="body">r(A*) = n / 1 / 0（对应 r = n / n−1 / &lt;n−1）</div></div>
+        </div>
+        <label class="chk"><input type="checkbox" data-k="b1"><span>能背出 A 可逆的 5 个以上等价条件</span></label>
+        <label class="chk"><input type="checkbox" data-k="b2"><span>二阶伴随求逆、三阶初等变换求逆都会</span></label>
+        <label class="chk"><input type="checkbox" data-k="b3"><span>(AB)<sup>−1</sup> = B<sup>−1</sup>A<sup>−1</sup> 顺序不会写反</span></label>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section id="rank">
+      <div class="sec-head"><span class="sec-num">03</span><h2>向量组与秩</h2></div>
+      <p class="sec-note">"线性相关"这四个字，本质就是"齐次方程组有没有非零解"。</p>
+
+      <div class="card">
+        <h3>线性相关的判定 <span class="tag">三条等价路径</span></h3>
+        <p>设有向量组 α₁, α₂, …, α<sub>s</sub>，把它们按列拼成矩阵 A = (α₁ … α<sub>s</sub>)：</p>
+        <ul>
+          <li><b>定义法：</b>存在不全为零的 k₁…k<sub>s</sub> 使 k₁α₁ + … + k<sub>s</sub>α<sub>s</sub> = 0。</li>
+          <li><b>方程法：</b>Ax = 0 有非零解。</li>
+          <li><b>秩法：</b>r(A) &lt; s（向量个数）。<b>这一步最好用。</b></li>
+        </ul>
+        <p class="lead">记忆点：<b>秩小于个数 ⇒ 相关；秩等于个数 ⇒ 无关。</b></p>
+        <div class="callout"><b>两个白送分的结论：</b>① 向量个数 &gt; 维数，必线性相关（如 4 个三维向量）；② 含零向量的向量组必线性相关。</div>
+      </div>
+
+      <div class="card">
+        <h3>极大无关组与秩</h3>
+        <p><strong>求法（标准流程）：</strong>把向量组按列拼成矩阵 → 只做<b>初等行变换</b>化为行阶梯形 → 主元所在的列对应的原向量，就是一个极大无关组；非主元列用主元列线性表示，系数直接读出来。</p>
+        <div class="callout warn"><b>只能行变换！</b>列变换会改变列向量之间的线性关系，读出来的系数就废了。这是本章最大的坑。</div>
+        <p><strong>常用性质：</strong></p>
+        <ul>
+          <li>部分相关 ⇒ 整体相关；整体无关 ⇒ 部分无关。</li>
+          <li>两个向量组等价 ⟺ 可互相线性表示 ⟺ 秩相等且能互相表示。</li>
+          <li>若 β 可由 α₁…α<sub>s</sub> 线性表示，则 r(α₁…α<sub>s</sub>, β) = r(α₁…α<sub>s</sub>)。</li>
+        </ul>
+      </div>
+
+      <div class="card ex">
+        <h3>例题：判定相关性</h3>
+        <div class="qbox"><span class="idx">例</span>α₁=(1,1,1)<sup>T</sup>, α₂=(1,2,3)<sup>T</sup>, α₃=(1,4,9)<sup>T</sup>，判断线性相关性。</div>
+        <details><summary>看解析</summary><div class="ans">
+          <p>按列拼矩阵，做行变换：</p>
+          <pre><code>[1 1 1]        [1 1 1]        [1  1  1]
+[1 2 4]  --->  [0 1 3]  --->  [0  1  3]
+[1 3 9]        [0 2 8]        [0  0  2]</code></pre>
+          <p>r = 3 = 向量个数，故<b>线性无关</b>。</p>
+          <p><b>秒杀思路：</b>这三个向量其实是范德蒙德型（x = 1,2,3 的幂），行列式 = (2−1)(3−1)(3−2) = 2 ≠ 0，直接无关。</p>
+        </div></details>
+      </div>
+      <label class="chk"><input type="checkbox" data-k="c1"><span>会用"秩 &lt; 个数 ⇒ 相关"一句话判定</span></label>
+      <label class="chk"><input type="checkbox" data-k="c2"><span>求极大无关组时坚持只做行变换</span></label>
+    </section>
+
+    <!-- 04 -->
+    <section id="eq">
+      <div class="sec-head"><span class="sec-num">04</span><h2>线性方程组</h2></div>
+      <p class="sec-note">整张卷子最有套路的一块。判定 → 求基础解系 → 写通解，三步走完。</p>
+
+      <div class="card">
+        <h3>解的判定表 <span class="tag">背这张表就够了</span></h3>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>方程组</th><th>条件</th><th>结论</th></tr>
+          <tr><td>Ax = 0<br>（齐次，n 元）</td><td>r(A) = n</td><td>只有零解</td></tr>
+          <tr><td>Ax = 0</td><td>r(A) &lt; n</td><td>有非零解，基础解系含 <b>n − r</b> 个向量</td></tr>
+          <tr><td>Ax = b<br>（非齐次，n 元）</td><td>r(A) = r(A|b) = n</td><td>唯一解</td></tr>
+          <tr><td>Ax = b</td><td>r(A) = r(A|b) &lt; n</td><td>无穷多解，通解含 n − r 个自由参数</td></tr>
+          <tr><td>Ax = b</td><td>r(A) &lt; r(A|b)</td><td>无解</td></tr>
+        </table></div>
+        <div class="callout"><b>一句话记忆：</b>先比 r(A) 和 r(A|b)（决定有没有解），再比 r 和 n（决定有几个解）。<b>顺序不能颠倒。</b></div>
+      </div>
+
+      <div class="card">
+        <h3>求解标准流程 <span class="tag">照抄步骤能得分</span></h3>
+        <ol>
+          <li>写出<b>增广矩阵</b> (A|b)，只做初等行变换，化为行阶梯形。</li>
+          <li>比较 r(A) 与 r(A|b)，判断解的情况。无解就直接写"无解"并说明理由。</li>
+          <li>继续化为<b>行最简形</b>（主元为 1，且主元列其余元素为 0）。</li>
+          <li>把主元变量用自由变量表示，写出<b>基础解系</b>（齐次）或<b>特解</b>（非齐次）。</li>
+          <li>通解 = 特解 + 齐次通解：<span class="fx-inline">x = η* + k₁ξ₁ + … + k<sub>n−r</sub>ξ<sub>n−r</sub></span>。</li>
+        </ol>
+        <div class="callout warn"><b>写答案时的两个细节：</b>① 自由变量要声明"k 为任意常数"；② 非齐次通解必须<b>先写特解再写齐次部分</b>，且齐次部分系数个数 = n − r，少一个扣一个的分。</div>
+      </div>
+
+      <div class="card">
+        <h3>解的结构性质 <span class="tag">证明题用</span></h3>
+        <ul>
+          <li>若 η₁, η₂ 都是 Ax = b 的解，则 η₁ − η₂ 是 Ax = 0 的解。</li>
+          <li>若 η 是 Ax = b 的解，ξ 是 Ax = 0 的解，则 η + ξ 仍是 Ax = b 的解。</li>
+          <li>Ax = b 有解 ⟺ b 可由 A 的列向量组线性表示 ⟺ r(A) = r(A|b)。</li>
+        </ul>
+      </div>
+
+      <div class="card ex">
+        <h3>例题：含参数讨论</h3>
+        <div class="qbox"><span class="idx">例</span>λ 为何值时，方程组 x₁ + x₂ + λx₃ = 1, x₁ + λx₂ + x₃ = 1, λx₁ + x₂ + x₃ = 1 有唯一解？</div>
+        <details><summary>看解析</summary><div class="ans">
+          <p>系数行列式 D = | 1 1 λ ; 1 λ 1 ; λ 1 1 |。展开得 D = −(λ+2)(λ−1)²。</p>
+          <p>唯一解要求 D ≠ 0，即 <b>λ ≠ 1 且 λ ≠ −2</b>。</p>
+          <p>补充：λ = 1 时三个方程相同，r(A) = r(A|b) = 1 &lt; 3，无穷多解；λ = −2 时 r(A) = 2 &lt; r(A|b) = 3，无解。</p>
+          <p><b>做这类题的顺序：</b>先算 D 找"临界值"，再逐个代回原方程讨论秩。<b>不要一上来就做行变换带参数</b>，容易乱。</p>
+        </div></details>
+      </div>
+      <label class="chk"><input type="checkbox" data-k="d1"><span>判定表能默写（r(A) vs r(A|b)，r vs n）</span></label>
+      <label class="chk"><input type="checkbox" data-k="d2"><span>会写基础解系，个数 = n − r 不会错</span></label>
+      <label class="chk"><input type="checkbox" data-k="d3"><span>含参数题会先算系数行列式找临界值</span></label>
+    </section>
+
+    <!-- 05 -->
+    <section id="eigen">
+      <div class="sec-head"><span class="sec-num">05</span><h2>特征值 · 相似对角化</h2></div>
+      <p class="sec-note">这一章的分数最重，且最后一定落到"能不能对角化"上。</p>
+
+      <div class="card">
+        <h3>计算套路</h3>
+        <p><strong>① 特征值：</strong>解特征方程 |λE − A| = 0。三阶矩阵展开后一般是个三次多项式，先试根（±1, ±2 之类）。</p>
+        <p><strong>② 特征向量：</strong>把每个 λ 代回 (λE − A)x = 0，求基础解系。基础解系里的向量就是属于该特征值的全部线性无关特征向量。</p>
+        <div class="callout"><b>验算技巧：</b><span class="fx-inline">Σλ<sub>i</sub> = tr(A)</span>（迹，主对角线之和），<span class="fx-inline">∏λ<sub>i</sub> = |A|</span>。两秒钟就能检查特征值算得对不对，务必用。</div>
+        <p><strong>③ 常用性质：</strong></p>
+        <ul>
+          <li>属于<b>不同</b>特征值的特征向量必线性无关。</li>
+          <li>A 的特征值是 λ ⇒ A<sup>−1</sup> 的是 1/λ，A* 的是 |A|/λ，A<sup>k</sup> 的是 λ<sup>k</sup>，f(A) 的是 f(λ)。</li>
+          <li>A 与 A<sup>T</sup> 特征值相同。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>能否对角化 <span class="tag">必考判断</span></h3>
+        <p>A 可相似对角化 ⟺ A 有 <b>n 个线性无关的特征向量</b> ⟺ 每个特征值的<b>几何重数 = 代数重数</b>。</p>
+        <p class="lead">几何重数 = n − r(λ<sub>i</sub>E − A)；代数重数 = λ<sub>i</sub> 在特征方程里的重根次数。几何重数永远 ≤ 代数重数，所以只需检查"重根"的那些特征值。</p>
+        <p><strong>两个特例（选择题超爱）：</strong></p>
+        <ul>
+          <li>n 个特征值<b>互不相同</b> ⇒ 一定可对角化（充分不必要）。</li>
+          <li><b>实对称矩阵</b> ⇒ 一定可正交对角化（这是最强的一类）。</li>
+        </ul>
+        <p><strong>对角化操作：</strong>P = (ξ₁, ξ₂, …, ξ<sub>n</sub>) 按列排特征向量，则 P<sup>−1</sup>AP = Λ = diag(λ₁, …, λ<sub>n</sub>)。<b>P 的列顺序必须和 Λ 中特征值的顺序一一对应。</b></p>
+      </div>
+
+      <div class="card">
+        <h3>实对称矩阵的正交对角化 <span class="tag">大题标准流程</span></h3>
+        <ol>
+          <li>求全部特征值（一定都是实数）。</li>
+          <li>对每个特征值求特征向量。</li>
+          <li>同一特征值内部的多个向量做<b>施密特正交化</b>；不同特征值的向量<b>本来就已经正交</b>，不用处理。</li>
+          <li>全部单位化。</li>
+          <li>以它们为列构造正交矩阵 Q，则 <span class="fx-inline">Q<sup>T</sup>AQ = Q<sup>−1</sup>AQ = Λ</span>。</li>
+        </ol>
+        <div class="callout warn"><b>只正交化"同一特征值内部"的向量。</b>把不同特征值的向量拿去做施密特，不但白算，还会破坏原来的正交性。</div>
+        <p><strong>施密特正交化（两个向量）：</strong></p>
+        <div class="fx" style="max-width:520px"><div class="body">
+          β₁ = α₁，&nbsp; β₂ = α₂ − <span class="frac"><span class="n">(α₂, β₁)</span><span class="d">(β₁, β₁)</span></span> β₁
+        </div></div>
+      </div>
+
+      <div class="card ex">
+        <h3>例题：求 A<sup>n</sup></h3>
+        <div class="qbox"><span class="idx">例</span>A = | 3 1 ; 1 3 |，求 A<sup>n</sup>。</div>
+        <details><summary>看解析</summary><div class="ans">
+          <p>特征方程 |λE − A| = (λ−3)² − 1 = (λ−4)(λ−2) = 0，得 λ₁ = 4, λ₂ = 2。</p>
+          <p>λ = 4：(4E−A)x = 0 ⇒ x₁ − x₂ = 0 ⇒ ξ₁ = (1,1)<sup>T</sup>；λ = 2 得 ξ₂ = (1,−1)<sup>T</sup>。</p>
+          <p>P = | 1 1 ; 1 −1 |，P<sup>−1</sup> = ½| 1 1 ; 1 −1 |（因为 P² = 2E）。</p>
+          <p>A<sup>n</sup> = PΛ<sup>n</sup>P<sup>−1</sup> = ½ | 4<sup>n</sup>+2<sup>n</sup> &nbsp; 4<sup>n</sup>−2<sup>n</sup> ; 4<sup>n</sup>−2<sup>n</sup> &nbsp; 4<sup>n</sup>+2<sup>n</sup> |。</p>
+          <p><b>模板：</b>求 A<sup>n</sup> 永远走"对角化 → Λ<sup>n</sup> → 乘回去"，不要试图找规律。</p>
+        </div></details>
+      </div>
+      <label class="chk"><input type="checkbox" data-k="e1"><span>特征值用 tr 和 |A| 双重验算</span></label>
+      <label class="chk"><input type="checkbox" data-k="e2"><span>会用"几何重数 = 代数重数"判断能否对角化</span></label>
+      <label class="chk"><input type="checkbox" data-k="e3"><span>实对称正交对角化五步走，只正交化同特征值内部</span></label>
+    </section>
+
+    <!-- 06 -->
+    <section id="quad">
+      <div class="sec-head"><span class="sec-num">06</span><h2>二次型</h2></div>
+      <p class="sec-note">二次型的本质是"对称矩阵的另一种写法"，所以前面所有结论都能直接用。</p>
+
+      <div class="card">
+        <h3>写矩阵：别把系数写错 <span class="tag">第一步就定生死</span></h3>
+        <p>f(x₁,x₂,x₃) = a₁₁x₁² + a₂₂x₂² + a₃₃x₃² + 2a₁₂x₁x₂ + 2a₁₃x₁x₃ + 2a₂₃x₂x₃</p>
+        <p class="lead">对称矩阵 A 的对角元是平方项系数；<b>交叉项系数要除以 2</b> 放在 a<sub>ij</sub> 和 a<sub>ji</sub> 上。例如 6x₁x₂ ⇒ a₁₂ = a₂₁ = 3。</p>
+        <div class="callout warn"><b>90% 的低级错误：</b>把 6x₁x₂ 的系数 6 直接写进 a₁₂。记住 f = x<sup>T</sup>Ax 展开时会产生 2a<sub>ij</sub>x<sub>i</sub>x<sub>j</sub>，所以必须<b>除以 2</b>。</div>
+      </div>
+
+      <div class="card">
+        <h3>化标准形的两种方法</h3>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>方法</th><th>做法</th><th>适用</th></tr>
+          <tr><td>正交变换法</td><td>求 A 的特征值，标准形系数就是特征值；变换矩阵为 Q</td><td>题目要求"正交变换"，或需要知道几何形状</td></tr>
+          <tr><td>配方法</td><td>逐个变量配完全平方，消交叉项</td><td>只要求标准形，或矩阵阶数较高</td></tr>
+        </table></div>
+        <p><strong>惯性定理：</strong>无论用哪种可逆变换，标准形中<b>正项个数（正惯性指数）与负项个数（负惯性指数）都不变</b>。所以规范形唯一：diag(1,…,1, −1,…,−1, 0,…,0)。</p>
+      </div>
+
+      <div class="card">
+        <h3>正定性判定 <span class="tag">四选一，挑最省事的</span></h3>
+        <ul>
+          <li><b>顺序主子式全 &gt; 0</b>（最常用，计算量可控）。</li>
+          <li><b>特征值全 &gt; 0</b>（若特征值好求）。</li>
+          <li><b>正惯性指数 = n</b>。</li>
+          <li><b>A = C<sup>T</sup>C 且 C 可逆</b>（理论证明用）。</li>
+        </ul>
+        <p class="lead">负定：奇数阶顺序主子式 &lt; 0，偶数阶 &gt; 0（等价于 −A 正定）。若出现顺序主子式为 0，则该法失效，改用特征值或惯性指数。</p>
+        <div class="callout"><b>合同 vs 相似：</b>合同看 <span class="fx-inline">C<sup>T</sup>AC</span>，保持<b>秩与正负惯性指数</b>；相似看 <span class="fx-inline">P<sup>−1</sup>AP</span>，保持<b>特征值</b>。两个概念不要混。</div>
+      </div>
+      <label class="chk"><input type="checkbox" data-k="g1"><span>交叉项系数写矩阵时记得除以 2</span></label>
+      <label class="chk"><input type="checkbox" data-k="g2"><span>正定判定会优先用顺序主子式</span></label>
+      <label class="chk"><input type="checkbox" data-k="g3"><span>合同与相似的区别说得清</span></label>
+    </section>
+
+    <!-- 07 -->
+    <section id="formula">
+      <div class="sec-head"><span class="sec-num">07</span><h2>结论速查</h2></div>
+      <p class="sec-note">考前一天只看这一块，第二天进考场前再看一遍。</p>
+      <div class="card">
+        <h3>秩与解的关系（一张图记住）</h3>
+        <pre><code>Ax = 0  ── r(A) = n ──▶  只有零解
+        └─ r(A) &lt; n ──▶  非零解，基础解系 n−r 个
+
+Ax = b  ── r(A) &lt; r(A|b) ──▶  无解
+        ├─ r(A) = r(A|b) = n ──▶  唯一解
+        └─ r(A) = r(A|b) &lt; n ──▶  无穷多解（n−r 个参数）</code></pre>
+      </div>
+      <div class="card">
+        <h3>公式与恒等式</h3>
+        <div class="fgrid">
+          <div class="fx"><span class="lbl">伴随核心</span><div class="body">AA* = A*A = |A|E</div></div>
+          <div class="fx"><span class="lbl">逆的乘积</span><div class="body">(AB)<sup>−1</sup> = B<sup>−1</sup>A<sup>−1</sup></div></div>
+          <div class="fx"><span class="lbl">转置的乘积</span><div class="body">(AB)<sup>T</sup> = B<sup>T</sup>A<sup>T</sup></div></div>
+          <div class="fx"><span class="lbl">迹与特征值</span><div class="body">Σλ<sub>i</sub> = tr(A)</div></div>
+          <div class="fx"><span class="lbl">行列式与特征值</span><div class="body">∏λ<sub>i</sub> = |A|</div></div>
+          <div class="fx"><span class="lbl">对角化</span><div class="body">P<sup>−1</sup>AP = Λ ⇒ A<sup>n</sup> = PΛ<sup>n</sup>P<sup>−1</sup></div></div>
+          <div class="fx"><span class="lbl">实对称</span><div class="body">Q<sup>T</sup>AQ = Λ, Q<sup>T</sup>Q = E</div></div>
+          <div class="fx"><span class="lbl">二次型</span><div class="body">f = x<sup>T</sup>Ax, A = A<sup>T</sup></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section id="trap">
+      <div class="sec-head"><span class="sec-num">08</span><h2>易错清单</h2></div>
+      <p class="sec-note">线代的错，往往不是不会，而是"手一滑"。</p>
+      <div class="two">
+        <div class="card" style="margin:0">
+          <h3>概念类</h3>
+          <ul>
+            <li>|A+B| ≠ |A|+|B|</li>
+            <li>(AB)<sup>−1</sup> 写成 A<sup>−1</sup>B<sup>−1</sup></li>
+            <li>认为 AB = 0 就能推出 A = 0 或 B = 0（错，矩阵有零因子）</li>
+            <li>认为 AB = AC 就能消去 A（A 不可逆时不行）</li>
+            <li>把"可对角化"和"可逆"混为一谈</li>
+            <li>合同与相似混用</li>
+          </ul>
+        </div>
+        <div class="card" style="margin:0">
+          <h3>计算类</h3>
+          <ul>
+            <li>求极大无关组时用了列变换</li>
+            <li>基础解系向量个数写成 r 而不是 n−r</li>
+            <li>P 的列顺序与 Λ 的特征值顺序不对应</li>
+            <li>施密特正交化用在了不同特征值之间</li>
+            <li>二次型交叉项系数忘了除以 2</li>
+            <li>求逆时左边做行变换、右边做列变换</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section id="quiz">
+      <div class="sec-head"><span class="sec-num">09</span><h2>自测 10 题</h2></div>
+      <p class="sec-note">全部是选择题难度，但覆盖了每年必考的判断点。</p>
+      <div class="quiz" data-quiz>
+        <div class="quiz-head"><b>快速检验</b><span class="score">得分 <b id="score">0</b> / 10</span></div>
+
+        <div class="q" data-a="C">
+          <p class="q-t"><span class="n">1</span>A 为三阶矩阵，|A| = 2，则 |2A| =</p>
+          <div class="opts">
+            <button class="opt" data-k="A"><span class="k">A</span>4</button>
+            <button class="opt" data-k="B"><span class="k">B</span>8</button>
+            <button class="opt" data-k="C"><span class="k">C</span>16</button>
+            <button class="opt" data-k="D"><span class="k">D</span>2</button>
+          </div>
+          <div class="why">|kA| = k<sup>n</sup>|A|，n = 3，故 2³ × 2 = 16。这是"每行都提一个 k"的结果。</div>
+        </div>
+
+        <div class="q" data-a="B">
+          <p class="q-t"><span class="n">2</span>A 为三阶矩阵，|A| = 2，则 |A*| =</p>
+          <div class="opts">
+            <button class="opt" data-k="A"><span class="k">A</span>2</button>
+            <button class="opt" data-k="B"><span class="k">B</span>4</button>
+            <button class="opt" data-k="C"><span class="k">C</span>8</button>
+            <button class="opt" data-k="D"><span class="k">D</span>1</button>
+          </div>
+          <div class="why">由 AA* = |A|E 两边取行列式得 |A||A*| = |A|<sup>n</sup>，故 |A*| = |A|<sup>n−1</sup> = 2² = 4。</div>
+        </div>
+
+        <div class="q" data-a="D">
+          <p class="q-t"><span class="n">3</span>设 A、B 均为 n 阶矩阵，则下列一定成立的是</p>
+          <div class="opts">
+            <button class="opt" data-k="A"><span class="k">A</span>AB = BA</button>
+            <button class="opt" data-k="B"><span class="k">B</span>r(A+B) = r(A) + r(B)</button>
+            <button class="opt" data-k="C"><span class="k">C</span>|A+B| = |A| + |B|</button>
+            <button class="opt" data-k="D"><span class="k">D</span>r(AB) ≤ min{r(A), r(B)}</button>
+          </div>
+          <div class="why">矩阵乘法不交换；秩对加法只有不等式 r(A+B) ≤ r(A)+r(B)；行列式对加法没有分配律。只有乘积降秩恒成立。</div>
+        </div>
+
+        <div class="q" data-a="A">
+          <p class="q-t"><span class="n">4</span>n 元齐次方程组 Ax = 0 有非零解的充要条件是</p>
+          <div class="opts">
+            <button class="opt" data-k="A"><span class="k">A</span>r(A) &lt; n</button>
+            <button class="opt" data-k="B"><span class="k">B</span>r(A) = n</button>
+            <button class="opt" data-k="C"><span class="k">C</span>r(A) = r(A|b)</button>
+            <button class="opt" data-k="D"><span class="k">D</span>|A| ≠ 0</button>
+          </div>
+          <div class="why">秩小于未知数个数时，自由变量存在，故有非零解。r(A)=n 与 |A|≠0 都等价于只有零解。</div>
+        </div>
+
+        <div class="q" data-a="C">
+          <p class="q-t"><span class="n">5</span>四元非齐次方程组 Ax = b，若 r(A) = r(A|b) = 3，则</p>
+          <div class="opts">
+            <button class="opt" data-k="A"><span class="k">A</span>唯一解</button>
+            <button class="opt" data-k="B"><span class="k">B</span>无解</button>
+            <button class="opt" data-k="C"><span class="k">C</span>无穷多解，通解含 1 个参数</button>
+            <button class="opt" data-k="D"><span class="k">D</span>无穷多解，通解含 3 个参数</button>
+          </div>
+          <div class="why">r(A) = r(A|b) = 3 &lt; 4，有无穷多解；自由参数个数 = n − r = 4 − 3 = 1。</div>
+        </div>
+
+        <div class="q" data-a="B">
+          <p class="q-t"><span class="n">6</span>三阶矩阵 A 的特征值为 1, 2, 3，则 |A| =</p>
+          <div class="opts">
+            <button class="opt" data-k="A"><span class="k">A</span>1</button>
+            <button class="opt" data-k="B"><span class="k">B</span>6</button>
+            <button class="opt" data-k="C"><span class="k">C</span>3</button>
+            <button class="opt" data-k="D"><span class="k">D</span>0</button>
+          </div>
+          <div class="why">|A| 等于全部特征值之积 = 1×2×3 = 6；顺带 tr(A) = 6。这两个等式是检查特征值的关键工具。</div>
+        </div>
+
+        <div class="q" data-a="D">
+          <p class="q-t"><span class="n">7</span>实对称矩阵不同特征值对应的特征向量</p>
+          <div class="opts">
+            <button class="opt" data-k="A"><span class="k">A</span>必线性相关</button>
+            <button class="opt" data-k="B"><span class="k">B</span>必相等</button>
+            <button class="opt" data-k="C"><span class="k">C</span>无法判断</button>
+            <button class="opt" data-k="D"><span class="k">D</span>必正交</button>
+          </div>
+          <div class="why">实对称矩阵属于不同特征值的特征向量必定正交，这是它能正交对角化的根本原因。</div>
+        </div>
+
+        <div class="q" data-a="A">
+          <p class="q-t"><span class="n">8</span>二次型 f = x<sup>T</sup>Ax 正定的充要条件是</p>
+          <div class="opts">
+            <button class="opt" data-k="A"><span class="k">A</span>A 的各阶顺序主子式全大于 0</button>
+            <button class="opt" data-k="B"><span class="k">B</span>A 的所有元素大于 0</button>
+            <button class="opt" data-k="C"><span class="k">C</span>r(A) = n</button>
+            <button class="opt" data-k="D"><span class="k">D</span>|A| &gt; 0</button>
+          </div>
+          <div class="why">顺序主子式全正 ⟺ 正定。仅 |A|&gt;0 不行（如二阶矩阵两个负特征值时行列式也正）；r(A)=n 只保证满秩。</div>
+        </div>
+
+        <div class="q" data-a="C">
+          <p class="q-t"><span class="n">9</span>n 阶矩阵 A 可相似对角化的充要条件是</p>
+          <div class="opts">
+            <button class="opt" data-k="A"><span class="k">A</span>|A| ≠ 0</button>
+            <button class="opt" data-k="B"><span class="k">B</span>A 是实对称矩阵</button>
+            <button class="opt" data-k="C"><span class="k">C</span>A 有 n 个线性无关的特征向量</button>
+            <button class="opt" data-k="D"><span class="k">D</span>A 的特征值互不相同</button>
+          </div>
+          <div class="why">充要条件是 n 个线性无关特征向量。可逆（|A|≠0）与此无关；实对称是充分条件；特征值互异也只是充分条件。</div>
+        </div>
+
+        <div class="q" data-a="B">
+          <p class="q-t"><span class="n">10</span>若 A 可逆，则 (A<sup>T</sup>)<sup>−1</sup> =</p>
+          <div class="opts">
+            <button class="opt" data-k="A"><span class="k">A</span>A<sup>T</sup></button>
+            <button class="opt" data-k="B"><span class="k">B</span>(A<sup>−1</sup>)<sup>T</sup></button>
+            <button class="opt" data-k="C"><span class="k">C</span>A<sup>−1</sup></button>
+            <button class="opt" data-k="D"><span class="k">D</span>A*</button>
+          </div>
+          <div class="why">由 AA<sup>−1</sup> = E 两边转置得 (A<sup>−1</sup>)<sup>T</sup>A<sup>T</sup> = E，故 (A<sup>T</sup>)<sup>−1</sup> = (A<sup>−1</sup>)<sup>T</sup>。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section id="plan">
+      <div class="sec-head"><span class="sec-num">10</span><h2>三日冲刺</h2></div>
+      <p class="sec-note">线代最怕"看懂了但算不对"，所以每天必须动手算，不能只看。</p>
+      <div class="plan">
+        <div class="day"><u>DAY 1</u><b>基本功</b>
+          <ul><li>行列式 15 题（造零 + 展开）</li><li>求逆 8 题（二阶伴随、三阶初等变换）</li><li>矩阵方程 5 题</li></ul></div>
+        <div class="day"><u>DAY 2</u><b>秩与方程组</b>
+          <ul><li>极大无关组 5 题</li><li>基础解系 + 通解 10 题</li><li>含参数讨论 5 题</li></ul></div>
+        <div class="day"><u>DAY 3</u><b>特征值与二次型</b>
+          <ul><li>特征值/特征向量 8 题</li><li>对角化 + 求 A<sup>n</sup> 5 题</li><li>正定判定 + 化标准形 5 题</li><li>限时一套真题</li></ul></div>
+      </div>
+      <div class="callout"><b>考场提醒：</b>算完特征值立刻用 tr 和 |A| 验算；写通解先数清 n−r；矩阵乘法别交换顺序。这三条能救回大量"会但算错"的分。</div>
+    </section>
+
+    <footer>CramKit · 线性代数 · 内容为通用教材范围，具体以你所在课程的考纲为准</footer>
+  </main>
+</div>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem('theme'); } catch(e){}
+  if(saved) root.setAttribute('data-theme', saved);
+  document.getElementById('theme').addEventListener('click', function(){
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('theme', t); } catch(e){}
+  });
+  document.getElementById('print').addEventListener('click', function(){
+    document.querySelectorAll('details').forEach(function(d){ d.open = true; });
+    setTimeout(function(){ window.print(); }, 80);
+  });
+
+  var links = [].slice.call(document.querySelectorAll('.nav a'));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+      }
+    });
+  }, {rootMargin:'-12% 0px -72% 0px'});
+  secs.forEach(function(s){ io.observe(s); });
+
+  var KEY = 'linear-progress';
+  var boxes = [].slice.call(document.querySelectorAll('.chk input[data-k]'));
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ state = {}; }
+  function paint(){
+    var done = 0;
+    boxes.forEach(function(b){
+      var on = !!state[b.dataset.k];
+      b.checked = on;
+      if(on) done++;
+      b.closest('.chk').classList.toggle('done', on);
+    });
+    var pct = boxes.length ? Math.round(done / boxes.length * 100) : 0;
+    document.getElementById('ring').style.setProperty('--p', pct);
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('cnt').textContent = done + ' / ' + boxes.length + ' 项已打勾';
+  }
+  boxes.forEach(function(b){
+    b.addEventListener('change', function(){
+      state[b.dataset.k] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+      paint();
+    });
+  });
+  document.getElementById('reset').addEventListener('click', function(){
+    state = {}; try { localStorage.removeItem(KEY); } catch(e){} paint();
+  });
+  paint();
+
+  var scoreEl = document.getElementById('score'), score = 0;
+  document.querySelectorAll('.q').forEach(function(q){
+    var right = q.dataset.a;
+    q.querySelectorAll('.opt').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(q.classList.contains('revealed')) return;
+        q.classList.add('revealed');
+        q.querySelectorAll('.opt').forEach(function(o){
+          o.classList.add('done');
+          if(o.dataset.k === right) o.classList.add('ok');
+        });
+        if(btn.dataset.k !== right) btn.classList.add('no');
+        if(btn.dataset.k === right) score++;
+        scoreEl.textContent = score;
+      });
+    });
+  });
+
+  var input = document.getElementById('search');
+  var cards = [].slice.call(document.querySelectorAll('.card, .tnode, .q'));
+  input.addEventListener('input', function(){
+    var kw = input.value.trim().toLowerCase();
+    if(!kw){ cards.forEach(function(c){ c.classList.remove('hidden'); }); return; }
+    cards.forEach(function(c){
+      c.classList.toggle('hidden', c.textContent.toLowerCase().indexOf(kw) === -1);
+    });
+  });
+})();
+</script>
+</body>
+</html>
