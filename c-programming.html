@@ -229,6 +229,12 @@ footer{color:var(--ink-3);font-size:12px;text-align:center;padding:24px 0 8px;bo
 .chk-list{display:grid;gap:7px;margin-top:12px}
 @media (min-width:760px){.opts{grid-template-columns:1fr 1fr}}
 
+/* ---------- 依赖链 ---------- */
+.chain{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chain .cn{padding:7px 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);font-weight:600;font-size:13.5px}
+.chain .cn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chain .ar{color:var(--ink-3);font-weight:700}
+
 /* ---------- 思维导图（交互式 SVG） ---------- */
 .mm-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
 .mm-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;padding:5px 11px;border-radius:8px;
@@ -281,16 +287,20 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
 .mm-br .tri{fill:var(--ink-3);opacity:.5}
 .mm-br:hover .tri{fill:var(--c);opacity:.9}
 
-.mm-leaf .hl{fill:var(--c);opacity:0;pointer-events:none;transition:opacity .12s}
-.mm-leaf:hover .hl{opacity:.075}
-.mm-leaf .dot{fill:var(--panel);stroke:var(--c);stroke-width:1.5;stroke-opacity:.45}
-.mm-leaf .tick{fill:none;stroke:#fff;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
-.mm-leaf text{font-size:12px;fill:var(--ink-2)}
+.mm-leaf .hl{fill:var(--c);opacity:0;pointer-events:none;transition:opacity .16s}
+.mm-leaf:hover .hl{opacity:.07}
+.mm-leaf.on .hl{opacity:.2}
+.mm-leaf .dot{fill:var(--panel);stroke:var(--c);stroke-width:1.7;stroke-opacity:.5;
+  transform-box:fill-box;transform-origin:center;transition:transform .15s,fill .15s,stroke .15s}
+.mm-leaf .hit{fill:transparent;cursor:pointer}
+.mm-leaf:hover .dot{transform:scale(1.5);stroke-opacity:.95}
+.mm-leaf.on .dot{fill:var(--c);stroke:none}
+.mm-leaf .tick{fill:none;stroke:#fff;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.mm-leaf text{font-size:12px;fill:var(--ink-2);transition:fill .15s}
 .mm-leaf.hot .dot{fill:var(--c);fill-opacity:.9;stroke:none}
 .mm-leaf.hot text{fill:var(--ink);font-weight:600}
 .mm-leaf:hover text{fill:var(--c)}
-.mm-leaf.on .dot{fill:var(--c);stroke:none}
-.mm-leaf.on text{fill:var(--c);font-weight:650}
+.mm-leaf.on text{fill:var(--c);font-weight:700}
 
 @media (max-width:760px){
   .mm-stage{height:min(520px,68vh)}
@@ -326,7 +336,6 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
       <a href="#mindmap"><i>13</i>思维导图</a>
       <a href="#trap"><i>14</i>易错清单</a>
       <a href="#quiz"><i>15</i>自测 30 题</a>
-      <a href="#plan"><i>16</i>三日冲刺</a>
     </nav>
     <div class="side-foot">
       <div class="ring-row">
@@ -353,7 +362,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
       <p class="sub">按 11 个阶段重排的全量梳理：<b>读程序写结果</b>（考细节）、<b>改错填空</b>（考语法）、<b>手写算法</b>（考模板）。前两块靠踩坑经验，第三块靠背骨架。</p>
       <div class="stats">
         <div class="stat"><b>11 章</b><span>考点全覆盖</span></div>
-        <div class="stat"><b>127 个</b><span>知识点</span></div>
+        <div class="stat"><b>59 项</b><span>自检清单</span></div>
         <div class="stat"><b>30 题</b><span>在线自测</span></div>
         <div class="stat"><b>1 张</b><span>交互思维导图</span></div>
       </div>
@@ -362,60 +371,50 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
     <!-- 00 -->
     <section id="map">
       <div class="sec-head"><span class="sec-num">00</span><h2>考点地图</h2></div>
-      <p class="sec-note">C 语言的知识点是网状的，但考试重心非常集中：<b>指针 + 数组 + 函数</b>三块占了一半以上的分。先看清楚分都花在哪，再决定这三天怎么排。</p>
+      <p class="sec-note">C 语言的知识点是网状的，但依赖关系很硬：<b>指针</b>没通，结构体、链表、文件全都读不顺。这一节先把十一章拆成三层、排出先后，后面正文就按这个顺序走。</p>
 
       <div class="card">
-        <h3>典型卷面结构 <span class="tag">按题型分配时间</span></h3>
+        <h3>十一章的三层结构 <span class="tag">从语法到工程</span></h3>
         <div class="tbl-wrap"><table class="tbl">
-          <tr><th>题型</th><th>分值</th><th>主要考什么</th><th>建议用时</th></tr>
-          <tr><td>选择 / 判断</td><td>20–30</td><td>优先级、sizeof、字符串结束符、类型转换、作用域</td><td>20 分钟</td></tr>
-          <tr><td>填空</td><td>10–15</td><td>程序补全：循环条件、数组下标、指针参数</td><td>15 分钟</td></tr>
-          <tr><td>读程序写结果</td><td>20–30</td><td>自增自减、指针运算、递归、循环边界、字符串函数</td><td>30 分钟</td></tr>
-          <tr><td>改错</td><td>10</td><td>缺少 <code>&amp;</code>、<code>=</code> 与 <code>==</code>、越界、未初始化</td><td>10 分钟</td></tr>
-          <tr><td>编程</td><td>20–30</td><td>数组统计、字符串处理、链表增删、文件读写</td><td>45 分钟</td></tr>
-        </table></div>
-        <div class="callout"><b>结论：</b>读程序写结果 + 选择填空合起来 50–70 分，全靠<b>细节记忆</b>；编程题只要背下 6 个模板（数组遍历、字符串处理、排序、链表、文件、递归）就够拿大半。</div>
-      </div>
-
-      <div class="card">
-        <h3>十一个阶段的权重与高频题型</h3>
-        <div class="tbl-wrap"><table class="tbl">
-          <tr><th>阶段</th><th>分值</th><th>高频题型</th><th>难度</th></tr>
-          <tr><td>01 入门基础</td><td>5–8</td><td>sizeof、优先级、printf 格式、类型转换</td><td>★★</td></tr>
-          <tr><td>02 流程控制</td><td>8–10</td><td>循环边界、switch 穿透、break/continue</td><td>★★</td></tr>
-          <tr><td>03 数组与字符串</td><td>12–15</td><td>strlen vs sizeof、'\0'、二维数组地址</td><td>★★★</td></tr>
-          <tr><td>04 函数</td><td>10–12</td><td>值传递、递归、static 生命周期</td><td>★★★</td></tr>
-          <tr><td>05 指针</td><td>20–25</td><td>指针运算、数组指针、函数指针、const</td><td>★★★★</td></tr>
-          <tr><td>06 构造类型</td><td>10–12</td><td>结构体大小（对齐）、-&gt; 与 .、typedef</td><td>★★★</td></tr>
-          <tr><td>07 动态内存 / 链表</td><td>8–12</td><td>malloc/free、链表插入删除</td><td>★★★★</td></tr>
-          <tr><td>08 文件</td><td>5–8</td><td>fopen 模式、fgets/fread、feof</td><td>★★</td></tr>
-          <tr><td>09 宏 / 位运算</td><td>8–10</td><td>带参宏展开、x&amp;(x-1)、移位</td><td>★★★</td></tr>
-          <tr><td>10 项目实战</td><td>编程题</td><td>通讯录、学生成绩管理</td><td>★★★★</td></tr>
-          <tr><td>11 贯穿习惯</td><td>—</td><td>编译警告、调试手段</td><td>—</td></tr>
+          <tr><th>层</th><th>章节</th><th>解决的问题</th></tr>
+          <tr><td>语法层</td><td>01 入门基础 · 02 流程控制 · 03 数组与字符串</td><td>类型、运算符、循环边界、字符串结束符——读程序题的细节几乎全在这里</td></tr>
+          <tr><td>模型层</td><td>04 函数 · 05 指针 · 06 构造类型 · 07 内存与链表</td><td>值传递、地址、结构体布局、堆与栈——C 语言真正难的部分</td></tr>
+          <tr><td>工程层</td><td>08 文件 · 09 宏与位运算 · 10 项目实战 · 11 习惯与调试</td><td>把前三层拼成一个能跑起来的小系统</td></tr>
         </table></div>
       </div>
 
       <div class="card">
-        <h3>三天怎么排 <span class="tag">按 ROI 排序</span></h3>
+        <h3>依赖顺序 <span class="tag">后面的卡住，多半是前面没通</span></h3>
+        <div class="chain">
+          <span class="cn on">类型与表达式</span><span class="ar">→</span>
+          <span class="cn">数组与字符串</span><span class="ar">→</span>
+          <span class="cn">函数与值传递</span><span class="ar">→</span>
+          <span class="cn">指针</span><span class="ar">→</span>
+          <span class="cn">结构体 / 内存</span><span class="ar">→</span>
+          <span class="cn">链表 / 文件</span>
+        </div>
+        <p class="lead">指针之所以难，是因为它同时依赖<b>数组的地址算术</b>和<b>函数的值传递</b>。这两块没吃透，指针只能死记；反过来，指针通了，结构体自引用、链表增删、文件缓冲都是同一套地址视角。</p>
+      </div>
+
+      <div class="card">
+        <h3>先抓什么 <span class="tag">按影响面排序</span></h3>
         <div class="tree">
-          <div class="tnode"><span class="w">第 1 天</span><b><em>01–03</em>地基</b>
-            <ul><li>类型字节数 + sizeof</li><li>优先级与自增自减</li><li>循环边界手推</li><li>'\0' 与 strlen/sizeof</li></ul></div>
-          <div class="tnode"><span class="w">第 2 天</span><b><em>04–06</em>核心</b>
-            <ul><li>值传递为什么改不了</li><li>指针四种写法</li><li>数组指针 vs 指针数组</li><li>结构体内存对齐</li></ul></div>
-          <div class="tnode"><span class="w">第 3 天</span><b><em>07–09</em>加分项</b>
-            <ul><li>malloc 三件套</li><li>链表增删反转</li><li>文件读写模板</li><li>宏展开与位运算</li></ul></div>
-          <div class="tnode"><span class="w">考前 2 小时</span><b><em>√</em>只看这些</b>
-            <ul><li>易错清单 20 条</li><li>自测错题</li><li>代码模板</li><li>思维导图过一遍</li></ul></div>
+          <div class="tnode"><b><em>01</em>先打通</b>
+            <ul><li>类型字节数与 sizeof</li><li>运算符优先级</li><li>数组名与地址</li><li>值传递</li></ul></div>
+          <div class="tnode"><b><em>02</em>再吃透</b>
+            <ul><li>指针步长与解引用</li><li>指针数组 vs 数组指针</li><li>结构体内存对齐</li><li>malloc / free 配对</li></ul></div>
+          <div class="tnode"><b><em>03</em>最后串起来</b>
+            <ul><li>链表增删与反转</li><li>文件读写模板</li><li>宏展开与位运算</li><li>通讯录骨架</li></ul></div>
         </div>
       </div>
 
-      <div class="callout warn"><b>一句话策略：</b>指针 &gt; 数组与字符串 &gt; 函数 &gt; 结构体 &gt; 其余。如果只剩一天，<b>把指针和字符串彻底搞懂</b>，读程序题和编程题能同时吃下来。</div>
+      <div class="callout warn"><b>一句话策略：</b>指针 &gt; 数组与字符串 &gt; 函数 &gt; 结构体 &gt; 其余。时间只够攻一块，就<b>把指针和字符串彻底搞懂</b>，读程序题和编程题能同时吃下来。</div>
     </section>
 
     <!-- 01 -->
     <section id="basic">
       <div class="sec-head"><span class="sec-num">01</span><h2>入门基础</h2></div>
-      <p class="sec-note">这些题每年都出，会就是 2 分，不会也是 2 分。重点只有三样：<b>类型有多大、运算符谁先算、printf 怎么输出</b>。</p>
+      <p class="sec-note">这些题每年都出，会就是送分题，不会就是白丢。重点只有三样：<b>类型有多大、运算符谁先算、printf 怎么输出</b>。</p>
 
       <div class="card">
         <h3>从源码到程序：四个步骤 <span class="tag">选择题常考</span></h3>
@@ -544,8 +543,8 @@ a.out / a.exe</code></pre>
 
         <div class="qbox"><span class="idx">例 2</span> <code>int i = 5; printf("%d %d %d", i++, i++, i++);</code> 输出什么？</div>
         <details><summary>看解析</summary><div class="ans">
-          <p>这是典型的未定义行为。参数从右往左、从左往右压栈都可能，gcc 常见输出是 <code>7 6 5</code>，VC 常见 <code>5 6 7</code>。</p>
-          <p><b>考试标准答案</b>通常是按"从右向左求值"给出 <code>7 6 5</code>。但这道题真正的考点是：<b>不要在同一个表达式中对同一变量多次自增</b>。答题时写老师讲过的那个结果即可。</p>
+          <p>这是典型的未定义行为：三个 <code>i++</code> 之间没有顺序点，先算哪个由编译器决定，结果可能是 <code>5 6 7</code>，也可能是 <code>7 6 5</code>，甚至别的组合。</p>
+          <p>某些题库会按"从右向左求值"给出 <code>7 6 5</code>，也有题库按从左向右给 <code>5 6 7</code>。<b>这道题真正要考的是：不要在同一个表达式里对同一变量多次自增。</b>遇到原题，按老师课上讲的那种约定作答，并在旁边注明这是未定义行为。</p>
         </div></details>
 
         <div class="qbox"><span class="idx">例 3</span> <code>printf("%d", 'A' + 2);</code> 和 <code>printf("%c", 'A' + 2);</code> 分别输出什么？</div>
@@ -623,12 +622,11 @@ a.out / a.exe</code></pre>
       </div>
 
       <div class="card">
-        <h3>break / continue / goto</h3>
+        <h3>break / continue</h3>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>语句</th><th>作用范围</th><th>效果</th></tr>
           <tr><td>break</td><td>最内层循环或 switch</td><td>整个跳出</td></tr>
           <tr><td>continue</td><td>只能用在循环里</td><td>跳过本次剩余部分，进入下一次</td></tr>
-          <tr><td>goto</td><td>函数内任意位置</td><td>跳到标号，了解即可，工程里只用于统一清理</td></tr>
         </table></div>
         <pre><code><span class="ty">for</span> (i = <span class="nu">0</span>; i &lt; <span class="nu">5</span>; i++) {
     <span class="ty">if</span> (i == <span class="nu">2</span>) <span class="ty">continue</span>;   <span class="cm">// 跳过 2</span>
@@ -724,7 +722,7 @@ a.out / a.exe</code></pre>
           <tr><th>函数</th><th>作用</th><th>注意</th></tr>
           <tr><td>strlen(s)</td><td>长度（不含 '\0'）</td><td>返回 size_t，是无符号数</td></tr>
           <tr><td>strcpy(d, s)</td><td>复制，含 '\0'</td><td>d 必须够大，不做检查</td></tr>
-          <tr><td>strncpy(d, s, n)</td><td>最多复制 n 个</td><td>s 比 n 短时不会补 '\0'，要手动加</td></tr>
+          <tr><td>strncpy(d, s, n)</td><td>最多复制 n 个</td><td>s 长度 ≥ n 时不会补 '\0'，要手动加；s 短于 n 时反而会用 '\0' 填满</td></tr>
           <tr><td>strcat(d, s)</td><td>拼接</td><td>d 要有剩余空间</td></tr>
           <tr><td>strcmp(a, b)</td><td>比较</td><td>相等返回 0，<b>不是返回真假</b></td></tr>
           <tr><td>strstr(s, t)</td><td>找子串</td><td>返回指针，找不到返回 NULL</td></tr>
@@ -749,13 +747,15 @@ a.out / a.exe</code></pre>
       </div>
 
       <div class="card">
-        <h3>输入字符串 <span class="tag">gets 已被废弃</span></h3>
+        <h3>读一整行：fgets <span class="tag">scanf("%s") 只读一个单词</span></h3>
         <pre><code><span class="ty">char</span> s[<span class="nu">20</span>];
-<span class="fn">gets</span>(s);              <span class="cm">// 危险：不检查长度，缓冲区溢出，C11 已删除</span>
-<span class="fn">fgets</span>(s, <span class="nu">20</span>, stdin); <span class="cm">// 安全：最多读 19 个字符，会保留 '\n'</span>
+<span class="fn">fgets</span>(s, <span class="nu">20</span>, stdin);          <span class="cm">// 最多读 19 个字符，末尾自动补 '\0'</span>
+s[<span class="fn">strcspn</span>(s, <span class="st">"\n"</span>)] = <span class="st">'\0'</span>;   <span class="cm">// fgets 会把回车也读进来，去掉它</span>
 
-s[<span class="fn">strcspn</span>(s, <span class="st">"\n"</span>)] = <span class="st">'\0'</span>;   <span class="cm">// 去掉 fgets 带进来的换行</span></code></pre>
-        <div class="callout warn"><b>scanf("%s") 遇到空格就停</b>，只能读一个单词；要读整行（含空格）用 <code>fgets</code> 或 <code>scanf("%[^\n]", s)</code>。</div>
+<span class="cm">// 想读带空格的整行，也可以：</span>
+<span class="fn">scanf</span>(<span class="st">"%[^\n]"</span>, s);           <span class="cm">// 读到换行为止；缓冲区里的 '\n' 仍要处理</span></code></pre>
+        <p class="lead"><b>三条边界要记牢：</b>① <code>fgets</code> 的第二个参数是<b>缓冲区大小</b>，最多读 <code>n−1</code> 个字符，留一位给 <code>'\0'</code>；② 空间够时它<b>保留换行符</b>，所以常配 <code>strcspn</code> 去掉；③ 输入超长时剩下的字符会留在缓冲区里，下一次读取先读到它们——这是"读串行"的根源。</p>
+        <div class="callout warn"><b>为什么不用 <code>scanf("%s")</code>：</b>它遇到空格、制表符、换行就停，读不了"Zhang San"这种带空格的姓名；而且不限制长度，输入超过数组容量就会越界写。</div>
       </div>
 
       <div class="card ex">
@@ -791,7 +791,7 @@ s[<span class="fn">strcspn</span>(s, <span class="st">"\n"</span>)] = <span clas
           <label class="chk"><input type="checkbox" data-k="a3"><span>能区分 sizeof 与 strlen 的四种情形</span></label>
           <label class="chk"><input type="checkbox" data-k="a4"><span>能默写 strlen 与 strcpy 的实现</span></label>
           <label class="chk"><input type="checkbox" data-k="a5"><span>知道 strcmp 相等返回 0</span></label>
-          <label class="chk"><input type="checkbox" data-k="a6"><span>能解释 gets 为什么危险</span></label>
+          <label class="chk"><input type="checkbox" data-k="a6"><span>能用 fgets 读整行并去掉换行</span></label>
         </div>
       </div>
     </section>
@@ -925,7 +925,7 @@ s[<span class="fn">strcspn</span>(s, <span class="st">"\n"</span>)] = <span clas
     <!-- 05 -->
     <section id="ptr">
       <div class="sec-head"><span class="sec-num">05</span><h2>指针</h2></div>
-      <p class="sec-note">分值最高、最容易失分。只要记住一句话：<b>指针是存地址的变量，<code>*</code> 是"去这个地址取东西"。</b>做题时一定在纸上画方框和箭头。</p>
+      <p class="sec-note">权重最高、最容易失分。只要记住一句话：<b>指针是存地址的变量，<code>*</code> 是"去这个地址取东西"。</b>做题时一定在纸上画方框和箭头。</p>
 
       <div class="card">
         <h3>基础三件套 <span class="tag">& 取地址，* 解引用</span></h3>
@@ -1374,7 +1374,7 @@ u.i = <span class="nu">0x41424344</span>;
     <!-- 08 -->
     <section id="file">
       <div class="sec-head"><span class="sec-num">08</span><h2>文件操作</h2></div>
-      <p class="sec-note">文件题的分不多但很好拿：模式表背下来，再加两个模板（逐字符统计、结构体读写），基本就覆盖了。</p>
+      <p class="sec-note">文件题不难但很好拿：模式表背下来，再加两个模板（逐字符统计、结构体读写），基本就覆盖了。</p>
 
       <div class="card">
         <h3>文件指针与开关</h3>
@@ -1507,7 +1507,7 @@ fp = <span class="fn">fopen</span>(<span class="st">"stu.dat"</span>, <span clas
         <pre><code><span class="ty">#define</span> SQ(x) ((x) * (x))     <span class="cm">// 这样 2+3 才能正确得 25</span></code></pre>
         <div class="callout warn"><b>副作用：</b><code>SQ(i++)</code> 展开成 <code>((i++) * (i++))</code>，<b>i 会被加两次</b>，而且结果不确定。带副作用的表达式绝对不要传给宏。</div>
         <pre><code><span class="ty">#define</span> MAX(a, b) ((a) &gt; (b) ? (a) : (b))
-<span class="cm">// 也有坑：MAX(i++, j++) 会有一个被自增两次</span></code></pre>
+<span class="cm">// 也有坑：MAX(i++, j++) 里两个实参各出现两次，会被自增两次</span></code></pre>
       </div>
 
       <div class="card">
@@ -1675,18 +1675,19 @@ a ^= b; b ^= a; a ^= b;
     <span class="ty">struct</span> Node *next;
 } Node;
 
-<span class="cm">// 启动时：从文件读入，头插建链</span>
+<span class="cm">// 启动时：从文件读入，尾插建链（保持文件里的原始顺序）</span>
 <span class="ty">Node</span> *<span class="fn">load</span>(<span class="ty">const</span> <span class="ty">char</span> *path) {
     <span class="ty">FILE</span> *fp = <span class="fn">fopen</span>(path, <span class="st">"rb"</span>);
     <span class="ty">if</span> (!fp) <span class="ty">return</span> NULL;          <span class="cm">// 首次运行没有文件，正常</span>
-    <span class="ty">Node</span> *head = NULL;
+    <span class="ty">Node</span> *head = NULL, *tail = NULL;
     Contact c;
     <span class="ty">while</span> (<span class="fn">fread</span>(&amp;c, <span class="fn">sizeof</span>(Contact), <span class="nu">1</span>, fp) == <span class="nu">1</span>) {
         <span class="ty">Node</span> *p = (<span class="ty">Node</span> *)<span class="fn">malloc</span>(<span class="fn">sizeof</span>(<span class="ty">Node</span>));
         <span class="ty">if</span> (!p) <span class="ty">break</span>;
         p-&gt;c = c;
-        p-&gt;next = head;
-        head = p;
+        p-&gt;next = NULL;
+        <span class="ty">if</span> (tail) tail-&gt;next = p; <span class="ty">else</span> head = p;
+        tail = p;
     }
     <span class="fn">fclose</span>(fp);
     <span class="ty">return</span> head;
@@ -1761,7 +1762,7 @@ gdb ./app
       </div>
 
       <div class="card">
-        <h3>考前自检流程</h3>
+        <h3>读程序题的四步</h3>
         <p class="lead">拿到一道读程序题，按这个顺序过一遍，比盯着代码看有效：</p>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>步骤</th><th>问自己</th></tr>
@@ -1785,14 +1786,14 @@ gdb ./app
     <!-- 12 -->
     <section id="cheat">
       <div class="sec-head"><span class="sec-num">12</span><h2>速查表</h2></div>
-      <p class="sec-note">考前最后一天只看这一页。所有"记不清"的细节都在这儿，扫一遍比翻书快。</p>
+      <p class="sec-note">这一页只放"记不清"的细节：格式符、返回值、参数顺序、位运算。扫一遍比翻书快。</p>
 
       <div class="card">
         <h3>printf / scanf 格式符</h3>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>格式</th><th>类型</th><th>示例</th><th>备注</th></tr>
           <tr><td>%d</td><td>int</td><td>printf("%d", 42)</td><td>最常用</td></tr>
-          <tr><td>%u</td><td>unsigned</td><td>printf("%u", -1)</td><td>输出 4294967295</td></tr>
+          <tr><td>%u</td><td>unsigned</td><td>printf("%u", -1)</td><td>32 位下通常显示 4294967295（类型不匹配，严格说是未定义行为）</td></tr>
           <tr><td>%c</td><td>char</td><td>printf("%c", 'A')</td><td>输出 A</td></tr>
           <tr><td>%s</td><td>char*</td><td>printf("%s", s)</td><td>遇 '\0' 停</td></tr>
           <tr><td>%f</td><td>float/double</td><td>printf("%.2f", 3.14159)</td><td>输出 3.14</td></tr>
@@ -1813,7 +1814,7 @@ gdb ./app
           <tr><th>函数</th><th>原型要点</th><th>返回</th></tr>
           <tr><td>strlen</td><td>strlen(const char *s)</td><td>长度（size_t，不含 '\0'）</td></tr>
           <tr><td>strcpy</td><td>strcpy(char *d, const char *s)</td><td>d</td></tr>
-          <tr><td>strncpy</td><td>strncpy(d, s, n)</td><td>d；s 短于 n 时不补 '\0'</td></tr>
+          <tr><td>strncpy</td><td>strncpy(d, s, n)</td><td>d；s 长度 ≥ n 时不补 '\0'，需手动加</td></tr>
           <tr><td>strcat</td><td>strcat(d, s)</td><td>d，接到末尾</td></tr>
           <tr><td>strcmp</td><td>strcmp(a, b)</td><td>&lt;0 / 0 / &gt;0</td></tr>
           <tr><td>strchr</td><td>strchr(s, c)</td><td>首次出现位置，无则 NULL</td></tr>
@@ -1914,17 +1915,17 @@ c - <span class="nu">32</span> / c + <span class="nu">32</span>        <span cla
           </defs>
           <g id="mm-vp"><g id="mm-world"></g></g>
         </svg>
-        <div class="mm-hint">拖动平移 · Ctrl + 滚轮缩放 · 点标题折叠 · 点圆点标记已记</div>
+        <div class="mm-hint">拖动平移 · Ctrl + 滚轮缩放 · 点标题折叠 · 点圆点标记</div>
         <button class="mm-exit" id="mm-exit">✕ 退出全屏</button>
       </div>
 
-      <div class="callout"><b>怎么用这张图：</b>先点「收起全部」，只剩十一条主枝，能对每条说出 3 个关键词，就算这一章过关；说不出来的展开回去看对应章节。考前最后一晚只看实心圆点，那是历年卷面出现频率最高的部分。</div>
+      <div class="callout"><b>怎么用这张图：</b>先点「收起全部」，只剩十一条主枝，能对每条说出 3 个关键词，就算这一章过关；说不出来的展开回去看对应章节。最后一遍只看实心圆点，那是出现频率最高的部分。</div>
     </section>
 
     <!-- 14 -->
     <section id="trap">
       <div class="sec-head"><span class="sec-num">14</span><h2>易错清单</h2></div>
-      <p class="sec-note">这 20 条是从错题里捞出来的，<b>每条都对应一个真实扣分点</b>。考前扫两遍，比再做十道题有用。</p>
+      <p class="sec-note">这 20 条是从错题里捞出来的，<b>每条都对应一个真实扣分点</b>。扫两遍，比再做十道题有用。</p>
 
       <div class="card">
         <h3>语法与类型</h3>
@@ -1946,6 +1947,7 @@ c - <span class="nu">32</span> / c + <span class="nu">32</span>        <span cla
           <tr><td>if (strcmp(a, b))</td><td>相等时返回 0，条件为假</td><td>if (strcmp(a, b) == 0)</td></tr>
           <tr><td>char a[] = {'h','i'}; printf("%s", a)</td><td>没有 '\0'，越界读</td><td>加 '\0' 或用 "hi"</td></tr>
           <tr><td>void f(int a[10]) 里 sizeof(a)</td><td>数组退化，得到 4/8</td><td>额外传长度 n</td></tr>
+          <tr><td>strncpy(d, s, n) 后直接 printf("%s", d)</td><td>s 长度 ≥ n 时没有 '\0'</td><td>手动补 d[n−1] = '\0'</td></tr>
           <tr><td>strlen(s) - 1 当 s 为空</td><td>size_t 无符号，0−1 变巨大</td><td>先判 strlen(s) &gt; 0</td></tr>
           <tr><td>gets(s)</td><td>不检查长度，已废弃</td><td>fgets(s, sizeof s, stdin)</td></tr>
           <tr><td>a[5] 越界却"没报错"</td><td>C 不做边界检查</td><td>循环条件写 i &lt; n</td></tr>
@@ -2318,74 +2320,7 @@ c - <span class="nu">32</span> / c + <span class="nu">32</span>        <span cla
       </div>
     </section>
 
-    <!-- 16 -->
-    <section id="plan">
-      <div class="sec-head"><span class="sec-num">16</span><h2>三日冲刺</h2></div>
-      <p class="sec-note">三天的目标不是"学完 C 语言"，而是<b>把能拿的分全部拿住</b>。每天按顺序做完，别跳。</p>
 
-      <div class="card">
-        <h3>第 1 天 · 地基日 <span class="tag">目标：读程序题不丢分</span></h3>
-        <div class="tbl-wrap"><table class="tbl">
-          <tr><th>时段</th><th>任务</th><th>验收标准</th></tr>
-          <tr><td>上午</td><td>01 入门基础：类型表、sizeof、优先级、自增自减</td><td>能不看资料说出 7 种类型字节数</td></tr>
-          <tr><td>下午</td><td>02 流程控制 + 03 数组与字符串</td><td>能手推 for 结束后变量的值；能默写 strlen</td></tr>
-          <tr><td>晚上</td><td>做自测 1–10 题 + 易错清单前 12 条</td><td>错题数 ≤ 2</td></tr>
-        </table></div>
-        <div class="callout warn"><b>战场提醒：</b>今天只要慢一点、准一点。所有读程序题都在纸上画变量表，别在脑子里算。</div>
-      </div>
-
-      <div class="card">
-        <h3>第 2 天 · 核心日 <span class="tag">目标：指针不慌</span></h3>
-        <div class="tbl-wrap"><table class="tbl">
-          <tr><th>时段</th><th>任务</th><th>验收标准</th></tr>
-          <tr><td>上午</td><td>04 函数 + 05 指针前半（基础、数组、参数）</td><td>能解释 swap 为什么改不了</td></tr>
-          <tr><td>下午</td><td>05 指针后半（指针数组、二级指针、函数指针、const）</td><td>能写出 qsort 的完整调用</td></tr>
-          <tr><td>晚上</td><td>06 构造类型 + 自测 11–20 题</td><td>能手算结构体 sizeof</td></tr>
-        </table></div>
-        <div class="callout"><b>指针的画图法：</b>每个指针画一个方框，里面写地址，画箭头指向目标。四道指针题画四张图，比看十遍定义有用。</div>
-      </div>
-
-      <div class="card">
-        <h3>第 3 天 · 加分日 <span class="tag">目标：编程题有模板可套</span></h3>
-        <div class="tbl-wrap"><table class="tbl">
-          <tr><th>时段</th><th>任务</th><th>验收标准</th></tr>
-          <tr><td>上午</td><td>07 动态内存与链表（手写头插、尾插、反转、释放）</td><td>不看资料默写反转链表</td></tr>
-          <tr><td>下午</td><td>08 文件 + 09 宏与位运算</td><td>能默写文件统计字符数；能说出 SQ(2+3)=11 的原因</td></tr>
-          <tr><td>晚上</td><td>10 项目骨架 + 自测 21–30 题 + 速查表通读</td><td>能说出通讯录的五个函数名</td></tr>
-        </table></div>
-        <div class="callout warn"><b>别贪多：</b>链表的四段代码能默写，比看懂十种变体更值钱。考试只考最基本的增删改查。</div>
-      </div>
-
-      <div class="card">
-        <h3>考前 6 小时 <span class="tag">只做这五件事</span></h3>
-        <div class="tree">
-          <div class="tnode"><b>① 易错清单</b><ul><li>20 条遮住右列自测</li><li>说不出的做记号</li></ul></div>
-          <div class="tnode"><b>② 思维导图</b><ul><li>收起全部分支</li><li>逐个回忆关键词</li></ul></div>
-          <div class="tnode"><b>③ 代码模板</b><ul><li>链表四段</li><li>文件读写两段</li></ul></div>
-          <div class="tnode"><b>④ 速查表</b><ul><li>格式符</li><li>位运算四件套</li></ul></div>
-          <div class="tnode"><b>⑤ 错题</b><ul><li>只看做错的那几题</li><li>别开新题</li></ul></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>进考场前的三条</h3>
-        <p class="lead">
-          <b>1. 先做选择题，遇到 sizeof / 优先级先跳过</b>，这类题最耗时，回头再做。<br>
-          <b>2. 读程序题一定写变量表</b>，尤其是带 <code>++</code> 和循环的。<br>
-          <b>3. 编程题先写框架再填肉</b>：类型定义 → 主函数菜单 → 各功能函数。写不完也比空着强。
-        </p>
-        <div class="callout"><b>最后一句：</b>C 语言的分数几乎全在"细节"，而细节是可以临时记住的。这三天的重点不是理解得多深，而是<b>把该记住的记住、把该画的图画出来</b>。</div>
-      </div>
-
-      <div class="card">
-        <h3>自检</h3>
-        <div class="chk-list">
-          <label class="chk"><input type="checkbox" data-k="z1"><span>我已经把三日计划排进日历</span></label>
-          <label class="chk"><input type="checkbox" data-k="z2"><span>我知道自己最弱的两章是哪两章</span></label>
-          <label class="chk"><input type="checkbox" data-k="z3"><span>我准备好了纸和笔（画指针图用）</span></label>
-        </div>
-      </div>
-    </section>
   </main>
 </div>
 
@@ -2472,7 +2407,7 @@ c - <span class="nu">32</span> / c + <span class="nu">32</span>        <span cla
   try {
     if(window.matchMedia && window.matchMedia('(pointer:coarse)').matches){
       var hintEl = document.querySelector('.mm-hint');
-      if(hintEl) hintEl.textContent = '单指拖动 · 双指缩放 · 点标题折叠 · 点圆点标记已记';
+      if(hintEl) hintEl.textContent = '单指拖动 · 双指缩放 · 点圆点标记';
     }
   } catch(e){}
   var vp = document.getElementById('mm-vp');
@@ -2503,7 +2438,7 @@ c - <span class="nu">32</span> / c + <span class="nu">32</span>        <span cla
       {t:'字符数组 vs 字面量',h:1},
       {t:"结尾的 '\\0'",h:1},
       {t:'strlen / strcpy',h:1},
-      {t:'gets → fgets',h:0}
+      {t:'fgets 读整行',h:0}
     ]},
     {no:'04',t:'函数',sec:'func',kids:[
       {t:'声明与定义',h:0},
@@ -2692,7 +2627,7 @@ c - <span class="nu">32</span> / c + <span class="nu">32</span>        <span cla
             var on = !!done[keyOf(b, k)];
             var lg = mk('g', 'mm-leaf' + (k.h ? ' hot' : '') + (on ? ' on' : ''),
                         { 'data-bi': bi, 'data-ki': i });
-            lg.appendChild(mk('rect', 'hl', { x: cx - 7, y: cy - 9.5, width: COLW - 4, height: 19, rx: 5 }));
+            lg.appendChild(mk('rect', 'hl', { x: cx - 7, y: cy - 9.5, width: Math.min(COLW - 4, Math.round(mw(k.t, FL)) + 26), height: 19, rx: 5 }));
             lg.appendChild(mk('circle', 'dot', { cx: cx, cy: cy, r: 4.6 }));
             if(on){
               lg.appendChild(mk('path', 'tick', {
@@ -2703,6 +2638,12 @@ c - <span class="nu">32</span> / c + <span class="nu">32</span>        <span cla
             var tx = mk('text', null, { x: cx + 15, y: cy + 1 });
             tx.textContent = k.t;
             lg.appendChild(tx);
+            /* 圆点独立热区：只有点这里才切换，点文字不会误触 */
+            var hitEl = mk('circle', 'hit', { cx: cx, cy: cy, r: 11 });
+            var ttl = mk('title');
+            ttl.textContent = on ? '取消“已记”' : '标记为“已记”';
+            hitEl.appendChild(ttl);
+            lg.appendChild(hitEl);
             g.appendChild(lg);
           });
         }
@@ -2838,25 +2779,30 @@ c - <span class="nu">32</span> / c + <span class="nu">32</span>        <span cla
     if(dragged) return;
     var leaf = e.target.closest ? e.target.closest('.mm-leaf') : null;
     if(leaf){
-      var b1 = MM[+leaf.getAttribute('data-bi')];
-      var k1 = b1.kids[+leaf.getAttribute('data-ki')];
-      var key = keyOf(b1, k1);
-      var on = !done[key];
-      if(on) done[key] = 1; else delete done[key];
-      leaf.classList.toggle('on', on);
-      var tick = leaf.querySelector('.tick');
-      if(on && !tick){
-        var dot = leaf.querySelector('.dot');
-        var cx = +dot.getAttribute('cx'), cy = +dot.getAttribute('cy');
-        var tk = mk('path', 'tick', {
-          d: 'M' + (cx - 2.3).toFixed(1) + ',' + (cy + 0.2).toFixed(1) + 'l1.7,1.8l3,-3.4'
-        });
-        leaf.insertBefore(tk, leaf.querySelector('text'));
-      } else if(!on && tick){
-        leaf.removeChild(tick);
+      /* 只有点圆点热区才切换；点文字、底片都不动，更不能误折叠整条分支 */
+      if(e.target.classList && e.target.classList.contains('hit')){
+        var b1 = MM[+leaf.getAttribute('data-bi')];
+        var k1 = b1.kids[+leaf.getAttribute('data-ki')];
+        var key = keyOf(b1, k1);
+        var on = !done[key];
+        if(on) done[key] = 1; else delete done[key];
+        leaf.classList.toggle('on', on);
+        var tick = leaf.querySelector('.tick');
+        if(on && !tick){
+          var dot = leaf.querySelector('.dot');
+          var cx = +dot.getAttribute('cx'), cy = +dot.getAttribute('cy');
+          var tk = mk('path', 'tick', {
+            d: 'M' + (cx - 2.3).toFixed(1) + ',' + (cy + 0.2).toFixed(1) + 'l1.7,1.8l3,-3.4'
+          });
+          leaf.insertBefore(tk, leaf.querySelector('text'));
+        } else if(!on && tick){
+          leaf.removeChild(tick);
+        }
+        var hitEl2 = leaf.querySelector('.hit title');
+        if(hitEl2) hitEl2.textContent = on ? '取消“已记”' : '标记为“已记”';
+        try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(err){}
+        syncCount();
       }
-      try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(err){}
-      syncCount();
       return;
     }
     var br = e.target.closest ? e.target.closest('.mm-br') : null;
@@ -2918,6 +2864,13 @@ c - <span class="nu">32</span> / c + <span class="nu">32</span>        <span cla
 
   function initial(){
     fit();
+    /* 手机屏太窄，全览会小到看不清：放大到可读比例，根节点居中，靠拖动看四周 */
+    if(stage.clientWidth < 760){
+      view.k = Math.max(view.k, 0.78);
+      view.x = stage.clientWidth / 2;
+      view.y = stage.clientHeight / 2;
+      apply();
+    }
   }
   initial();
   window.addEventListener('load', function(){ if(!touched) initial(); });

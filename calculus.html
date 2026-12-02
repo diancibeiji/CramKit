@@ -138,14 +138,18 @@ li::marker{color:var(--accent);font-size:.9em}
 .fx .body{font-family:"Cambria Math","Latin Modern Math",Georgia,"Times New Roman",serif;font-size:15px;
   font-style:italic;color:var(--ink);line-height:1.9;word-break:break-word}
 .fx .body b{font-style:normal;font-weight:600;font-family:inherit}
-.frac{display:inline-flex;flex-direction:column;vertical-align:-.55em;text-align:center;margin:0 .2em;font-size:.94em;line-height:1.2}
-.frac .n{border-bottom:1.2px solid currentColor;padding:0 .3em}
-.frac .d{padding:0 .3em}
-sup,sub{font-size:.72em;font-style:normal}
+/* 分数：用 inline-block + middle 对齐，分数线落在数学轴上，不随分子高度漂移 */
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 .16em;
+  font-size:.95em;line-height:1.15;position:relative;top:-.03em}
+.frac .n{display:block;border-bottom:1.2px solid currentColor;padding:0 .3em}
+.frac .d{display:block;padding:0 .3em}
+sup,sub{font-size:.72em;font-style:normal;line-height:0}
+sup{position:relative;top:-.5em;vertical-align:baseline}
+sub{position:relative;bottom:-.28em;vertical-align:baseline}
 
 /* ---------- example ---------- */
 .ex{border-left:3px solid var(--accent);padding-left:0}
-.ex .qbox{background:var(--panel-2);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:14.5px}
+.ex .qbox{background:var(--panel-2);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:14.5px;line-height:2.1}
 .ex .qbox .idx{font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.08em;margin-right:6px}
 details{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
 details summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--accent);list-style:none;display:inline-flex;
@@ -153,7 +157,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--accent
 details summary::-webkit-details-marker{display:none}
 details summary::before{content:"▸";font-size:11px;transition:.2s;display:inline-block}
 details[open] summary::before{transform:rotate(90deg)}
-details .ans{margin-top:8px;font-size:14px;color:var(--ink-2);background:var(--panel-2);border-radius:10px;padding:12px 14px}
+details .ans{margin-top:8px;font-size:14px;color:var(--ink-2);background:var(--panel-2);border-radius:10px;padding:12px 14px;line-height:2.05}
 details .ans p:first-child{margin-top:0}
 details .ans p:last-child{margin-bottom:0}
 
@@ -169,7 +173,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 
 /* ---------- table ---------- */
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0;overflow:hidden;border-radius:10px}
-.tbl th,.tbl td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+.tbl th,.tbl td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);line-height:1.85}
 .tbl th{background:var(--panel-2);font-size:12px;letter-spacing:.04em;color:var(--ink-2);font-weight:700}
 .tbl tr:last-child td{border-bottom:0}
 .tbl td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
@@ -272,7 +276,6 @@ footer{color:var(--ink-3);font-size:12px;text-align:center;padding:24px 0 8px;bo
 .chain .lb{font-size:12px;color:var(--ink-3);padding:0 2px}
 
 /* ---------- 思维导图（交互式 SVG） ---------- */
-/* ---------- 思维导图（交互式 SVG） ---------- */
 .mm-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
 .mm-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;padding:5px 11px;border-radius:8px;
   border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);cursor:pointer;line-height:1.6}
@@ -324,16 +327,20 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
 .mm-br .tri{fill:var(--ink-3);opacity:.5}
 .mm-br:hover .tri{fill:var(--c);opacity:.9}
 
-.mm-leaf .hl{fill:var(--c);opacity:0;pointer-events:none;transition:opacity .12s}
-.mm-leaf:hover .hl{opacity:.075}
-.mm-leaf .dot{fill:var(--panel);stroke:var(--c);stroke-width:1.5;stroke-opacity:.45}
-.mm-leaf .tick{fill:none;stroke:#fff;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
-.mm-leaf text{font-size:12px;fill:var(--ink-2)}
+.mm-leaf .hl{fill:var(--c);opacity:0;pointer-events:none;transition:opacity .16s}
+.mm-leaf:hover .hl{opacity:.07}
+.mm-leaf.on .hl{opacity:.2}
+.mm-leaf .dot{fill:var(--panel);stroke:var(--c);stroke-width:1.7;stroke-opacity:.5;
+  transform-box:fill-box;transform-origin:center;transition:transform .15s,fill .15s,stroke .15s}
+.mm-leaf .hit{fill:transparent;cursor:pointer}
+.mm-leaf:hover .dot{transform:scale(1.5);stroke-opacity:.95}
+.mm-leaf.on .dot{fill:var(--c);stroke:none}
+.mm-leaf .tick{fill:none;stroke:#fff;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.mm-leaf text{font-size:12px;fill:var(--ink-2);transition:fill .15s}
 .mm-leaf.hot .dot{fill:var(--c);fill-opacity:.9;stroke:none}
 .mm-leaf.hot text{fill:var(--ink);font-weight:600}
 .mm-leaf:hover text{fill:var(--c)}
-.mm-leaf.on .dot{fill:var(--c);stroke:none}
-.mm-leaf.on text{fill:var(--c);font-weight:650}
+.mm-leaf.on text{fill:var(--c);font-weight:700}
 
 @media (max-width:760px){
   .mm-stage{height:min(520px,68vh)}
@@ -345,15 +352,8 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
 
 /* ---------- 自测题：宽屏两列 ---------- */
 @media (min-width:760px){.opts{grid-template-columns:1fr 1fr}}
-/* ---------- 公式卡：给分数留出行高 ---------- */
-.fx .body{line-height:2.05}
-
-/* ---------- 公式卡内：分数改为斜杠式，避免小字号拥挤 ---------- */
-.fx .frac{display:inline;vertical-align:baseline;text-align:left}
-.fx .frac .n{display:inline;border-bottom:0;padding:0}
-.fx .frac .n::after{content:"/"}
-.fx .frac .d{display:inline;border-top:0;padding:0}
-.fx .body{line-height:1.95}
+/* ---------- 公式卡：留出真分数需要的高度 ---------- */
+.fx .body{line-height:2.15}
 
 </style>
 </head>
@@ -378,7 +378,6 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
       <a href="#mindmap"><i>09</i>思维导图</a>
       <a href="#trap"><i>10</i>易错清单</a>
       <a href="#quiz"><i>11</i>自测 40 题</a>
-      <a href="#plan"><i>12</i>三日冲刺</a>
     </nav>
     <div class="side-foot">
       <div class="ring-row">
@@ -405,7 +404,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
       <p class="sub">按考纲顺序编的<b>全量梳理</b>：七章正文 + 公式速查 + 完整思维导图 + 40 道自测。每节都配例题，例题按题型归类，不按教材页码。</p>
       <div class="stats">
         <div class="stat"><b>7 章</b><span>考点全覆盖</span></div>
-        <div class="stat"><b>150+</b><span>公式与结论</span></div>
+        <div class="stat"><b>48 道</b><span>典型例题</span></div>
         <div class="stat"><b>40 题</b><span>在线自测</span></div>
         <div class="stat"><b>1 张</b><span>完整思维导图</span></div>
       </div>
@@ -414,38 +413,24 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
     <!-- 00 -->
     <section id="map">
       <div class="sec-head"><span class="sec-num">00</span><h2>考点地图</h2></div>
-      <p class="sec-note">先看卷面结构，再决定时间往哪投。分值区间取自多数院校高数 A/B 上册的期末卷。</p>
+      <p class="sec-note">高数上册不是七块并列的知识，而是一条链：<b>极限</b>定义导数，导数反过来定义积分，微分方程再用积分反求函数。顺序错了，每一章都会退化成背公式。</p>
 
       <div class="card">
-        <h3>典型卷面结构 <span class="tag">按题型分配时间</span></h3>
+        <h3>七章各回答一个问题 <span class="tag">先看它在干什么</span></h3>
         <div class="tbl-wrap"><table class="tbl">
-          <tr><th>题型</th><th>分值</th><th>主要考什么</th><th>建议用时</th></tr>
-          <tr><td>单选 / 判断</td><td>15–20</td><td>极限存在性、可导性、间断点类型、积分性质</td><td>20 分钟</td></tr>
-          <tr><td>填空</td><td>15</td><td>导数、不定积分、变限积分求导、曲率、特解</td><td>20 分钟</td></tr>
-          <tr><td>计算题</td><td>45–50</td><td>极限、求导、不定积分、定积分、微分方程</td><td>50 分钟</td></tr>
-          <tr><td>应用题</td><td>10–12</td><td>面积、旋转体体积、最值优化</td><td>15 分钟</td></tr>
-          <tr><td>证明题</td><td>10</td><td>中值定理、零点定理、不等式、根的存在性</td><td>15 分钟</td></tr>
+          <tr><th>章</th><th>这一章在回答什么</th><th>学它之前要会</th></tr>
+          <tr><td>一、函数与极限</td><td>自变量趋近某点时，函数值趋近什么，怎么算出来</td><td>初等函数、三角恒等式</td></tr>
+          <tr><td>二、连续与间断</td><td>极限值等于函数值吗；不相等时断在哪一类</td><td>左右极限、四则运算法则</td></tr>
+          <tr><td>三、导数与微分</td><td>函数在某点变化多快；局部能不能用直线代替</td><td>极限定义、复合函数结构</td></tr>
+          <tr><td>四、中值定理与应用</td><td>整体的变化能不能由某一点的导数刻画</td><td>求导公式、闭区间连续性质</td></tr>
+          <tr><td>五、不定积分</td><td>谁的导数是它——把求导反过来做</td><td>基本导数表</td></tr>
+          <tr><td>六、定积分</td><td>累积量怎么算；原函数之差为什么等于面积</td><td>不定积分、极限</td></tr>
+          <tr><td>七、微分方程</td><td>已知导数之间的关系，反求函数本身</td><td>不定积分、二次方程</td></tr>
         </table></div>
-        <div class="callout"><b>结论：</b>纯计算题占 <b>70% 以上</b>。计算准确率决定了 60 分的地基，证明题决定能不能上 90。</div>
       </div>
 
       <div class="card">
-        <h3>七章权重与高频题型</h3>
-        <div class="tbl-wrap"><table class="tbl">
-          <tr><th>章节</th><th>分值</th><th>高频题型</th><th>难度</th></tr>
-          <tr><td><b>一、函数与极限</b></td><td>15–20</td><td>七种未定式、1<sup>∞</sup> 型、等价无穷小、数列极限的夹逼与单调有界、渐近线</td><td>★★☆</td></tr>
-          <tr><td><b>二、连续与间断</b></td><td>5–10</td><td>间断点分类、分段函数连续性求参数、零点/介值定理证明</td><td>★★☆</td></tr>
-          <tr><td><b>三、导数与微分</b></td><td>15–20</td><td>复合/隐函数/参数方程求导、高阶导与莱布尼茨、可导性讨论</td><td>★★★</td></tr>
-          <tr><td><b>四、中值定理与应用</b></td><td>15–20</td><td>罗尔/拉格朗日证明、洛必达、泰勒求极限、极值最值、凹凸拐点、曲率、根个数</td><td>★★★★</td></tr>
-          <tr><td><b>五、不定积分</b></td><td>15</td><td>凑微分、第二类换元、分部积分、有理函数拆分</td><td>★★★</td></tr>
-          <tr><td><b>六、定积分</b></td><td>20–25</td><td>变限求导、牛莱公式、对称性与华里士、反常积分、面积与体积</td><td>★★★★</td></tr>
-          <tr><td><b>七、微分方程</b></td><td>10–15</td><td>可分离变量、一阶线性、二阶常系数（齐次与非齐次）</td><td>★★☆</td></tr>
-        </table></div>
-        <div class="callout warn"><b>最容易丢分的三处：</b>① 加减法里滥用等价无穷小；② 定积分换元忘记换上下限；③ 不定积分漏写 <span class="kw">+C</span>。这三处每年都在扣分。</div>
-      </div>
-
-      <div class="card">
-        <h3>这张卷子的三条主线</h3>
+        <h3>三条主线</h3>
         <div class="chain">
           <span class="cn on">极限</span><span class="ar">→</span>
           <span class="cn">导数（变化率）</span><span class="ar">→</span>
@@ -453,9 +438,17 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <span class="cn">积分（累积）</span><span class="ar">→</span>
           <span class="cn">微分方程</span>
         </div>
-        <p class="lead">极限是<b>工具</b>，导数和积分是<b>两个互逆的运算</b>，中值定理是<b>连接函数与导数的桥</b>。所有大题都能挂到这条链上。</p>
-        <label class="chk"><input type="checkbox" data-k="m1"><span>能说出七章各自的分值区间和高频题型</span></label>
-        <label class="chk"><input type="checkbox" data-k="m2"><span>知道自己哪一章最弱，并排进了今天的计划</span></label>
+        <p class="lead">极限是<b>工具</b>，导数和积分是<b>一对互逆运算</b>，中值定理是<b>连接函数与导数的桥</b>。所有大题都能挂到这条链上：证明题往中值定理靠，计算题往极限或积分靠。</p>
+      </div>
+
+      <div class="card">
+        <h3>卡住时先回头补哪一章 <span class="tag">对症下药</span></h3>
+        <div class="tree">
+          <div class="tnode"><b><em>01</em>极限算不动</b><ul><li>等价无穷小记不全</li><li>加减相消还硬换</li><li>泰勒展开阶数不够</li></ul></div>
+          <div class="tnode"><b><em>02</em>导数剥不动</b><ul><li>复合层次没拆清</li><li>忽略链式乘内层</li><li>隐函数忘了 y 是 y(x)</li></ul></div>
+          <div class="tnode"><b><em>03</em>积分想不到</b><ul><li>凑微分信号不熟</li><li>分部 u 选错</li><li>三角代换忘了回代</li></ul></div>
+          <div class="tnode"><b><em>04</em>证明没思路</b><ul><li>条件没逐条写</li><li>辅助函数不会造</li><li>存在与唯一只证一半</li></ul></div>
+        </div>
       </div>
     </section>
 
@@ -463,6 +456,45 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
     <section id="limit">
       <div class="sec-head"><span class="sec-num">01</span><h2>函数与极限</h2></div>
       <p class="sec-note">极限是全卷的地基。做题流程固定：<b>代入 → 判型 → 选方法 → 验算</b>，四步不走完不算做完。</p>
+
+      <div class="card">
+        <h3>极限的严格定义（ε-δ 语言）<span class="tag">证明题与概念题的起点</span></h3>
+        <p class="lead">"无限接近"是描述，不是定义。教材把"接近"量化成一句话：<b>你给任意小的误差 ε，我都能找到一个范围，使范围内所有函数值都落在这个误差里。</b>设 f 在 x₀ 的某去心邻域内有定义：</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>情形</th><th>定义</th><th>记号</th></tr>
+          <tr><td>数列</td><td>∀ε &gt; 0，∃正整数 N，当 n &gt; N 时，|a<sub>n</sub> − A| &lt; ε</td><td>lim<sub>n→∞</sub> a<sub>n</sub> = A</td></tr>
+          <tr><td>x → x₀</td><td>∀ε &gt; 0，∃δ &gt; 0，当 0 &lt; |x − x₀| &lt; δ 时，|f(x) − A| &lt; ε</td><td>lim<sub>x→x₀</sub> f(x) = A</td></tr>
+          <tr><td>左极限</td><td>把 0 &lt; |x − x₀| &lt; δ 换成 x₀ − δ &lt; x &lt; x₀</td><td>f(x₀⁻) = A</td></tr>
+          <tr><td>x → ∞</td><td>∀ε &gt; 0，∃X &gt; 0，当 |x| &gt; X 时，|f(x) − A| &lt; ε</td><td>lim<sub>x→∞</sub> f(x) = A</td></tr>
+        </table></div>
+        <div class="callout"><b>三句话记住它：</b>① ε 是<b>任意给定</b>的，δ 是<b>存在</b>的，而且 δ 通常依赖 ε；② δ 不唯一，找到一个够小的就行；③ <b>0 &lt; |x − x₀|</b> 表示"去心"，f 在 x₀ 有没有定义、取什么值，都不影响极限。丢了那个 0，定义就变成"连续"了。</div>
+        <p class="lead"><b>证明的四步：</b>任给 ε &gt; 0 → 从 |f(x) − A| &lt; ε 反解出 |x − x₀| 的范围 → 取 δ（必要时取 δ = min(1, …)）→ 验证当 0 &lt; |x − x₀| &lt; δ 时不等式确实成立。最后一步不能省，那是过程分。</p>
+        <div class="fgrid">
+          <div class="fx"><span class="lbl">一次函数，直接反解</span><div class="body">lim<sub>x→2</sub> (3x − 1) = 5</div></div>
+          <div class="fx"><span class="lbl">二次函数，先限制范围再放缩</span><div class="body">lim<sub>x→1</sub> (x² + 1) = 2</div></div>
+          <div class="fx"><span class="lbl">数列，反解 n</span><div class="body">lim<sub>n→∞</sub> (n + 1)/n = 1</div></div>
+        </div>
+        <details><summary>看三个证明的完整写法</summary><div class="ans">
+          <p><b>① lim<sub>x→2</sub>(3x − 1) = 5。</b>任给 ε &gt; 0，|(3x − 1) − 5| = 3|x − 2|。要使它小于 ε，只需 |x − 2| &lt; ε/3。取 δ = ε/3，则当 0 &lt; |x − 2| &lt; δ 时，|(3x − 1) − 5| = 3|x − 2| &lt; 3δ = ε。证毕。</p>
+          <p><b>② lim<sub>x→1</sub>(x² + 1) = 2。</b>任给 ε &gt; 0，|x² + 1 − 2| = |x + 1||x − 1|。先限制 |x − 1| &lt; 1，则 0 &lt; x &lt; 2，从而 |x + 1| &lt; 3，于是 |x² − 1| &lt; 3|x − 1|。取 δ = min(1, ε/3)，当 0 &lt; |x − 1| &lt; δ 时，|x² − 1| &lt; 3|x − 1| &lt; 3δ ≤ ε。证毕。<b>先限制范围、再放缩</b>，是二次及以上的标准动作。</p>
+          <p><b>③ lim<sub>n→∞</sub>(n + 1)/n = 1。</b>|(n + 1)/n − 1| = 1/n。任给 ε &gt; 0，要使 1/n &lt; ε，只需 n &gt; 1/ε。取 N = ⌈1/ε⌉，当 n &gt; N 时，1/n &lt; 1/N ≤ ε。证毕。</p>
+        </div></details>
+        <div class="callout warn"><b>概念题常考：</b>"极限存在与 f(x₀) 的取值无关"（对，定义里是去心邻域）；"δ 越小越好"（错，δ 只要存在，取更小当然也行，但没有"越小越好"）；"ε 可以取定值"（错，必须任意给定）。否定形式也要认得：极限不等于 A，就是<b>存在某个 ε₀ &gt; 0</b>，使任何 δ 都找不到满足条件的点。</div>
+      </div>
+
+      <div class="card">
+        <h3>极限的四条性质与左右极限 <span class="tag">概念题就考这些</span></h3>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>性质</th><th>内容</th><th>怎么用</th></tr>
+          <tr><td>唯一性</td><td>极限若存在，则必唯一</td><td>反证法：算出两个不同结果，说明极限不存在</td></tr>
+          <tr><td>局部有界性</td><td>lim<sub>x→x₀</sub> f(x) 存在 ⇒ f 在 x₀ 的某去心邻域内有界</td><td>证明"有界"时用，注意只在局部</td></tr>
+          <tr><td>局部保号性</td><td>lim f(x) = A &gt; 0 ⇒ 某去心邻域内 f(x) &gt; 0（A &lt; 0 同理）</td><td>由极限符号反推函数符号，是不等式证明的常用一步</td></tr>
+          <tr><td>四则运算</td><td>两个有限极限才能拆成加减乘除</td><td>先判存在，再拆</td></tr>
+        </table></div>
+        <p class="lead"><b>左右极限是判存在的总开关：</b><span class="fx-inline">lim<sub>x→x₀</sub> f(x) = A ⟺ f(x₀⁻) = f(x₀⁺) = A</span>。分段函数在分界点、含绝对值和取整的函数，一律先算左右极限。</p>
+        <div class="callout"><b>无穷小与无穷大：</b>若 α → 0 且 α ≠ 0，则 1/α → ∞；若 f → ∞，则 1/f → 0。但<b>无穷大不是数</b>，不能写"∞ − ∞ = 0"或"∞/∞ = 1"，这两个记号只表示未定式，必须按 0/0 或 ∞/∞ 的方法处理。</div>
+        <div class="callout warn"><b>常见错判：</b>"f 在 x₀ 有极限"与"f 在 x₀ 有定义"是两件事；"f 在 x₀ 连续"才要求两者都有且相等。做题时先问：这个点属于哪一种？</div>
+      </div>
 
       <div class="card">
         <h3>极限的四则运算法则 <span class="tag">前提先看</span></h3>
@@ -473,7 +505,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <div class="fx"><span class="lbl">除法</span><div class="body">lim (f / g) = A / B &nbsp;（B ≠ 0）</div></div>
           <div class="fx"><span class="lbl">常数倍</span><div class="body">lim (c · f) = c · A</div></div>
         </div>
-        <div class="callout warn"><b>两个失效情形：</b>① 其中一个极限不存在（如 ∞）时不能拆；② 分母极限为 0 时不能直接用除法法则，要先约去零因子或判断是否为无穷大。</div>
+        <div class="callout warn"><b>两个失效情形：</b>① 两个极限不都是有限数时不能直接拆（∞ − ∞、∞/∞ 要单独判型）；② 分母极限为 0 时不能直接用除法法则，要先约去零因子或判断是否为无穷大。</div>
         <p class="lead"><b>四种常用变形：</b>因式分解约零因子 / 有理化 / 抓大头（x→∞ 看最高次）/ 变量替换（x→a 时令 t = x − a）。</p>
       </div>
 
@@ -493,7 +525,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <div class="fx"><span class="lbl">第一个</span><div class="body">lim<sub>x→0</sub> <span class="frac"><span class="n">sin x</span><span class="d">x</span></span> = 1</div></div>
           <div class="fx"><span class="lbl">第二个</span><div class="body">lim<sub>x→∞</sub> (1 + <span class="frac"><span class="n">1</span><span class="d">x</span></span>)<sup>x</sup> = e</div></div>
           <div class="fx"><span class="lbl">等价形式</span><div class="body">lim<sub>x→0</sub> (1 + x)<sup>1/x</sup> = e</div></div>
-          <div class="fx"><span class="lbl">推广</span><div class="body">lim (1 + <span class="frac"><span class="n">k</span><span class="d">x</span></span>)<sup>x</sup> = e<sup>k</sup> &nbsp;;&nbsp; lim (1 + kx)<sup>1/x</sup> = e<sup>k</sup></div></div>
+          <div class="fx"><span class="lbl">推广</span><div class="body">lim<sub>x→∞</sub> (1 + <span class="frac"><span class="n">k</span><span class="d">x</span></span>)<sup>x</sup> = e<sup>k</sup> &nbsp;;&nbsp; lim<sub>x→0</sub> (1 + kx)<sup>1/x</sup> = e<sup>k</sup></div></div>
         </div>
         <p class="lead">第一个极限的本质是 <span class="fx-inline">sin x ~ x</span>；第二个本质是 <span class="fx-inline">1<sup>∞</sup></span> 型，用下面的万能公式一步出结果。</p>
         <div class="fx" style="max-width:460px"><span class="lbl">1<sup>∞</sup> 万能公式</span><div class="body">lim u<sup>v</sup> = e<sup> lim (u − 1) · v</sup></div></div>
@@ -506,7 +538,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>关系</th><th>判据（lim β/α）</th><th>记法</th></tr>
           <tr><td>高阶无穷小</td><td>= 0</td><td>β = o(α)</td></tr>
-          <tr><td>同阶无穷小</td><td>= c ≠ 0</td><td>β = O(α)</td></tr>
+          <tr><td>同阶无穷小</td><td>= c ≠ 0（c 为常数）</td><td>β 与 α 同阶</td></tr>
           <tr><td>等价无穷小</td><td>= 1</td><td>β ~ α</td></tr>
         </table></div>
         <div class="fgrid">
@@ -514,7 +546,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <div class="fx"><span class="lbl">二阶</span><div class="body">1 − cos x ~ <span class="frac"><span class="n">1</span><span class="d">2</span></span>x<sup>2</sup></div></div>
           <div class="fx"><span class="lbl">幂型</span><div class="body">(1+x)<sup>α</sup> − 1 ~ αx &nbsp;;&nbsp; a<sup>x</sup> − 1 ~ x ln a</div></div>
           <div class="fx"><span class="lbl">三阶</span><div class="body">x − sin x ~ <span class="frac"><span class="n">x<sup>3</sup></span><span class="d">6</span></span> &nbsp;;&nbsp; tan x − x ~ <span class="frac"><span class="n">x<sup>3</sup></span><span class="d">3</span></span></div></div>
-          <div class="fx"><span class="lbl">二阶</span><div class="body">x − ln(1+x) ~ <span class="frac"><span class="n">x<sup>2</sup></span><span class="d">2</span></span> &nbsp;;&nbsp; arcsin x − x ~ <span class="frac"><span class="n">x<sup>3</sup></span><span class="d">6</span></span></div></div>
+          <div class="fx"><span class="lbl">二阶 / 三阶</span><div class="body">x − ln(1+x) ~ <span class="frac"><span class="n">x<sup>2</sup></span><span class="d">2</span></span> &nbsp;;&nbsp; arcsin x − x ~ <span class="frac"><span class="n">x<sup>3</sup></span><span class="d">6</span></span></div></div>
           <div class="fx"><span class="lbl">复合型</span><div class="body">ln(1 + sin x) ~ sin x ~ x &nbsp;（整体替换，先看整体是否 → 0）</div></div>
         </div>
         <div class="callout warn"><b>替换的合法边界：</b>乘除结构中可整体替换；<b>加减结构中，若替换后主项相消，必须改用泰勒</b>。判定口诀——替换后是否"减没了"，减没了就不许换。</div>
@@ -609,7 +641,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
     <!-- 02 -->
     <section id="cont">
       <div class="sec-head"><span class="sec-num">02</span><h2>连续与间断</h2></div>
-      <p class="sec-note">这一章分值不高，但选择题几乎必出一题，属于"看一遍就能拿"的分。</p>
+      <p class="sec-note">这一章内容不多，但选择题几乎必出一题，属于"看一遍就能拿"的部分。</p>
 
       <div class="card">
         <h3>连续的三个等价说法</h3>
@@ -691,7 +723,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <div class="qbox"><span class="idx">例 4</span> 证明方程 x = cos x 在 (0, 1) 内有且仅有一个实根。</div>
         <details><summary>看解析</summary><div class="ans">
           <p><b>存在性：</b>令 F(x) = x − cos x，在 [0,1] 连续。F(0) = −1 &lt; 0，F(1) = 1 − cos 1 &gt; 0，由零点定理，存在 ξ ∈ (0,1) 使 F(ξ) = 0。</p>
-          <p><b>唯一性：</b>F′(x) = 1 + sin x ≥ 0 且仅在孤立点取 0，故 F 严格单调递增，根唯一。</p>
+          <p><b>唯一性：</b>在 (0,1) 内 sin x &gt; 0，故 F′(x) = 1 + sin x &gt; 0，F 严格单调递增，根唯一。</p>
           <p><b>套路：</b>存在性用零点定理，唯一性用单调性。<b>两句缺一不可</b>，只证存在要扣分。</p>
         </div></details>
 
@@ -792,7 +824,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <details><summary>看解析</summary><div class="ans">
           <p>取 u = x²，v = e<sup>2x</sup>。u 的三阶及以上导数为 0，故莱布尼茨公式只剩三项：</p>
           <p>y<sup>(20)</sup> = C(20,0)x²·2<sup>20</sup>e<sup>2x</sup> + C(20,1)(2x)·2<sup>19</sup>e<sup>2x</sup> + C(20,2)·2·2<sup>18</sup>e<sup>2x</sup></p>
-          <p>= 2<sup>18</sup>e<sup>2x</sup>[4x² + 40x + 190] = 2<sup>18</sup>e<sup>2x</sup>(4x² + 40x + 190)。</p>
+          <p>= 2<sup>18</sup>e<sup>2x</sup>[4x² + 80x + 380] = 2<sup>18</sup>e<sup>2x</sup>(4x² + 80x + 380)。</p>
           <p><b>要点：</b>多项式因子只留前三项，别把 21 项全写出来。</p>
         </div></details>
 
@@ -857,8 +889,8 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <tr><td><b>费马引理</b></td><td>x₀ 为极值点且 f 在 x₀ 可导</td><td>f′(x₀) = 0</td></tr>
           <tr><td><b>罗尔</b></td><td>[a,b] 连续，(a,b) 可导，f(a) = f(b)</td><td>存在 ξ 使 f′(ξ) = 0</td></tr>
           <tr><td><b>拉格朗日</b></td><td>[a,b] 连续，(a,b) 可导</td><td>f(b) − f(a) = f′(ξ)(b − a)</td></tr>
-          <tr><td><b>柯西</b></td><td>两者都满足拉氏条件，且 g′(x) ≠ 0</td><td><span class="frac"><span class="n">f(b)−f(a)</span><span class="d">g(b)−g(a)</span></span> = <span class="frac"><span class="n">f′(ξ)</span><span class="d">g′(ξ)</span></span></td></tr>
-          <tr><td><b>泰勒</b></td><td>f 在含 x₀ 的区间内有 n+1 阶导</td><td>f(x) = Σ f<sup>(k)</sup>(x₀)(x−x₀)<sup>k</sup>/k! + R<sub>n</sub>(x)</td></tr>
+          <tr><td><b>柯西</b></td><td>f、g 在 [a,b] 连续，(a,b) 可导，且 g′(x) ≠ 0</td><td><span class="frac"><span class="n">f(b)−f(a)</span><span class="d">g(b)−g(a)</span></span> = <span class="frac"><span class="n">f′(ξ)</span><span class="d">g′(ξ)</span></span></td></tr>
+          <tr><td><b>泰勒</b></td><td>f 在含 x₀ 的区间内有 n+1 阶导</td><td>f(x) = Σ<sub>k=0</sub><sup>n</sup> <span class="frac"><span class="n">f<sup>(k)</sup>(x₀)</span><span class="d">k!</span></span>(x − x₀)<sup>k</sup> + R<sub>n</sub>(x)</td></tr>
         </table></div>
         <div class="callout warn"><b>三个条件一个都不能少。</b>闭区间连续用来说"能取到端点值"，开区间可导用来说"内部有导数"，f(a)=f(b) 只对罗尔需要。答题时<b>把条件逐条写出来</b>，本身就是得分点。</div>
       </div>
@@ -1176,7 +1208,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <tr><td>线性</td><td>∫(αf + βg) = α∫f + β∫g</td></tr>
           <tr><td>区间可加</td><td>∫<sub>a</sub><sup>b</sup> = ∫<sub>a</sub><sup>c</sup> + ∫<sub>c</sub><sup>b</sup></td></tr>
           <tr><td>上下限交换</td><td>∫<sub>a</sub><sup>b</sup>f = −∫<sub>b</sub><sup>a</sup>f</td></tr>
-          <tr><td>保号性</td><td>f ≥ 0 ⇒ ∫f ≥ 0</td></tr>
+          <tr><td>保号性</td><td>f ≥ 0 ⇒ ∫f ≥ 0；f ≤ g ⇒ ∫f ≤ ∫g</td></tr>
           <tr><td>估值</td><td>m(b−a) ≤ ∫<sub>a</sub><sup>b</sup>f ≤ M(b−a)</td></tr>
           <tr><td>绝对值</td><td>|∫<sub>a</sub><sup>b</sup>f| ≤ ∫<sub>a</sub><sup>b</sup>|f|</td></tr>
           <tr><td>积分中值定理</td><td>f 连续 ⇒ 存在 ξ 使 ∫<sub>a</sub><sup>b</sup>f = f(ξ)(b−a)</td></tr>
@@ -1189,7 +1221,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <div class="fgrid">
           <div class="fx"><span class="lbl">最简</span><div class="body">d/dx ∫<sub>a</sub><sup>x</sup> f(t)dt = f(x)</div></div>
           <div class="fx"><span class="lbl">上限是函数</span><div class="body">d/dx ∫<sub>a</sub><sup>x²</sup> f(t)dt = f(x²)·2x</div></div>
-          <div class="fx"><span class="lbl">被积函数含 x</span><div class="body">先把 x 提到积分号外再求导</div></div>
+          <div class="fx"><span class="lbl">被积函数含 x</span><div class="body">若 x 与 t 可分离，先提到积分号外再求导</div></div>
         </div>
         <div class="callout warn"><b>最常见的坑：</b>被积函数里含 x（如 <span class="fx-inline">∫<sub>0</sub><sup>x</sup> x f(t)dt</span>）时，<b>不能直接套公式</b>，要先把 x 提出去变成 <span class="fx-inline">x∫<sub>0</sub><sup>x</sup>f(t)dt</span>，再用乘积法则。</div>
       </div>
@@ -1216,7 +1248,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <tr><td>n 为偶数</td><td><span class="frac"><span class="n">(n−1)!!</span><span class="d">n!!</span></span> · <span class="frac"><span class="n">π</span><span class="d">2</span></span></td><td>∫sin²=π/4，∫sin⁴=3π/16</td></tr>
           <tr><td>n 为奇数</td><td><span class="frac"><span class="n">(n−1)!!</span><span class="d">n!!</span></span></td><td>∫sin³=2/3，∫sin⁵=8/15</td></tr>
         </table></div>
-        <p class="lead"><b>区间推广：</b><span class="fx-inline">∫<sub>0</sub><sup>π</sup>sin<sup>n</sup> = 2·(上表值)</span>，<span class="fx-inline">∫<sub>0</sub><sup>2π</sup>sin<sup>n</sup> = 4·(上表值)</span>（n 为偶数时成立）。</p>
+        <p class="lead"><b>区间推广：</b><span class="fx-inline">∫<sub>0</sub><sup>π</sup>sin<sup>n</sup>x dx = 2·(上表值)</span> 对一切 n 成立；<span class="fx-inline">∫<sub>0</sub><sup>2π</sup>sin<sup>n</sup>x dx = 4·(上表值)</span> 只对 <b>n 为偶数</b>成立，n 为奇数时积分为 0。</p>
         <p class="lead"><b>另一个常用结论：</b><span class="fx-inline">∫<sub>0</sub><sup>π</sup> x f(sin x)dx = (π/2)∫<sub>0</sub><sup>π</sup> f(sin x)dx</span>，用来干掉积分号里的 x。</p>
       </div>
 
@@ -1417,7 +1449,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
     <!-- 08 -->
     <section id="formula">
       <div class="sec-head"><span class="sec-num">08</span><h2>公式速查</h2></div>
-      <p class="sec-note">考前一天只看这一节。三角公式是积分的钥匙，<b>和差化积、积化和差</b>必须能默写。</p>
+      <p class="sec-note">三角公式是积分的钥匙，<b>和差化积、积化和差</b>必须能默写。</p>
 
       <div class="card">
         <h3>三角恒等式 <span class="tag">积分题的钥匙</span></h3>
@@ -1427,7 +1459,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <tr><td>倍角</td><td>sin 2x = 2 sin x cos x；cos 2x = cos²x − sin²x = 1 − 2sin²x = 2cos²x − 1</td></tr>
           <tr><td>半角（降幂）</td><td>sin²x = (1 − cos 2x)/2；cos²x = (1 + cos 2x)/2</td></tr>
           <tr><td>万能公式</td><td>t = tan(x/2) 时：sin x = 2t/(1+t²)，cos x = (1−t²)/(1+t²)，dx = 2dt/(1+t²)</td></tr>
-          <tr><td>辅助角</td><td>a sin x + b cos x = √(a²+b²)·sin(x + φ)，tan φ = b/a</td></tr>
+          <tr><td>辅助角</td><td>a sin x + b cos x = √(a²+b²)·sin(x + φ)，其中 cos φ = a/√(a²+b²)，sin φ = b/√(a²+b²)</td></tr>
         </table></div>
         <p class="lead"><b>和差化积（4 条）：</b></p>
         <div class="fgrid">
@@ -1479,7 +1511,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
     <!-- 09 -->
     <section id="mindmap">
       <div class="sec-head"><span class="sec-num">09</span><h2>思维导图</h2></div>
-      <p class="sec-note">整本书压成一张<b>能动手的图</b>：8 条主枝、64 个考点。拖动平移，<kbd>Ctrl</kbd> + 滚轮缩放；点分支标题折叠，点标题右侧箭头跳到对应章节；点叶子前面的小圆点标记"已记"。<b>实心圆点</b>是高频考点，至少过两遍。</p>
+      <p class="sec-note">整本书压成一张<b>能动手的图</b>：8 条主枝、66 个考点。拖动平移，<kbd>Ctrl</kbd> + 滚轮缩放；点分支标题折叠，点标题右侧箭头跳到对应章节；点叶子前面的小圆点标记"已记"。<b>实心圆点</b>是高频考点，至少过两遍。</p>
 
       <div class="mm-tools">
         <button class="mm-btn" id="mm-fit">适应窗口</button>
@@ -1501,11 +1533,11 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           </defs>
           <g id="mm-vp"><g id="mm-world"></g></g>
         </svg>
-        <div class="mm-hint">拖动平移 · Ctrl + 滚轮缩放 · 点标题折叠 · 点圆点标记已记</div>
+        <div class="mm-hint">拖动平移 · Ctrl + 滚轮缩放 · 点标题折叠 · 点圆点标记</div>
         <button class="mm-exit" id="mm-exit">✕ 退出全屏</button>
       </div>
 
-      <div class="callout"><b>怎么用这张图：</b>先点「收起全部」，只剩八条主枝，能对每条说出 3 个关键词，就算这一章过关；说不出来的展开回去看对应章节。考前最后一晚只看实心圆点，那是历年卷面出现频率最高的部分。</div>
+      <div class="callout"><b>怎么用这张图：</b>先点「收起全部」，只剩八条主枝，能对每条说出 3 个关键词，就算这一章过关；说不出来的展开回去看对应章节。最后一遍只看实心圆点，那是出现频率最高的部分。</div>
     </section>
 
     <!-- 10 -->
@@ -2009,33 +2041,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
       </div>
     </section>
 
-    <!-- 12 -->
-    <section id="plan">
-      <div class="sec-head"><span class="sec-num">12</span><h2>三日冲刺</h2></div>
-      <p class="sec-note">时间不够就按这个顺序，<b>先保计算分，再攻证明</b>。每天结束前用思维导图做一次回忆检查。</p>
-      <div class="plan">
-        <div class="day"><u>DAY 1</u><b>极限 + 导数</b>
-          <ul><li>等价无穷小 6 条 + 泰勒 8 条，抄两遍</li><li>七种未定式各做 2 题（共 14 题）</li><li>复合 / 隐函数 / 参数方程求导各 5 题</li><li>莱布尼茨公式做 3 题</li><li>晚上：过一遍间断点分类</li></ul></div>
-        <div class="day"><u>DAY 2</u><b>积分（重头）</b>
-          <ul><li>基本积分表默写 20 条，错的标红</li><li>凑微分 10 题、三角代换 5 题、分部 5 题</li><li>定积分：变限求导 5 题、换元换限 5 题</li><li>华里士 + 对称性 5 题</li><li>面积 / 旋转体体积各 3 题，全部画图</li></ul></div>
-        <div class="day"><u>DAY 3</u><b>中值定理 + 套卷</b>
-          <ul><li>罗尔 / 拉格朗日证明 6 题，重点练辅助函数</li><li>微分方程 10 题，按类型过</li><li>限时做一套真题（严格 120 分钟）</li><li>对着错题回看易错清单</li><li>睡前过一遍思维导图</li></ul></div>
-      </div>
 
-      <div class="card">
-        <h3>考前 6 小时清单 <span class="tag">只做这些</span></h3>
-        <div class="tbl-wrap"><table class="tbl">
-          <tr><th>时段</th><th>做什么</th></tr>
-          <tr><td>考前 6h</td><td>默写等价无穷小、麦克劳林、基本积分表（三张纸）</td></tr>
-          <tr><td>考前 4h</td><td>看易错清单的计算类 12 条</td></tr>
-          <tr><td>考前 3h</td><td>做 5 道积分 + 2 道极限，保持手感</td></tr>
-          <tr><td>考前 2h</td><td>过思维导图，遮住叶子说关键词</td></tr>
-          <tr><td>考前 1h</td><td>只看公式速查的"考场急救卡"，不再做新题</td></tr>
-        </table></div>
-      </div>
-
-      <div class="callout"><b>考场最后提醒：</b>不定积分写 +C；定积分换元换限；证明题先抄条件；面积题先画图；微分方程别忘了判特征根重数。这五条能救回 10 分以上。</div>
-    </section>
 
     <footer>CramKit · 高等数学（上）· 内容为通用教材范围，具体以你所在课程的考纲为准</footer>
   </main>
@@ -2132,7 +2138,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
   try {
     if(window.matchMedia && window.matchMedia('(pointer:coarse)').matches){
       var hintEl = document.querySelector('.mm-hint');
-      if(hintEl) hintEl.textContent = '单指拖动 · 双指缩放 · 点标题折叠 · 点圆点标记已记';
+      if(hintEl) hintEl.textContent = '单指拖动 · 双指缩放 · 点圆点标记';
     }
   } catch(e){}
   var vp = document.getElementById('mm-vp');
@@ -2142,6 +2148,8 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
   /* 8 条主枝 / 64 个考点，h=1 为高频 */
   var MM = [
     {no:'01',t:'函数与极限',sec:'limit',kids:[
+      {t:'ε-δ 定义',h:1},
+      {t:'左右极限判据',h:1},
       {t:'函数四性',h:0},
       {t:'极限四则运算',h:0},
       {t:'单调有界准则',h:0},
@@ -2345,7 +2353,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
             var on = !!done[keyOf(b, k)];
             var lg = mk('g', 'mm-leaf' + (k.h ? ' hot' : '') + (on ? ' on' : ''),
                         { 'data-bi': bi, 'data-ki': i });
-            lg.appendChild(mk('rect', 'hl', { x: cx - 7, y: cy - 9.5, width: COLW - 4, height: 19, rx: 5 }));
+            lg.appendChild(mk('rect', 'hl', { x: cx - 7, y: cy - 9.5, width: Math.min(COLW - 4, Math.round(mw(k.t, FL)) + 26), height: 19, rx: 5 }));
             lg.appendChild(mk('circle', 'dot', { cx: cx, cy: cy, r: 4.6 }));
             if(on){
               lg.appendChild(mk('path', 'tick', {
@@ -2356,6 +2364,12 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
             var tx = mk('text', null, { x: cx + 15, y: cy + 1 });
             tx.textContent = k.t;
             lg.appendChild(tx);
+            /* 圆点独立热区：只有点这里才切换，点文字不会误触 */
+            var hitEl = mk('circle', 'hit', { cx: cx, cy: cy, r: 11 });
+            var ttl = mk('title');
+            ttl.textContent = on ? '取消“已记”' : '标记为“已记”';
+            hitEl.appendChild(ttl);
+            lg.appendChild(hitEl);
             g.appendChild(lg);
           });
         }
@@ -2491,25 +2505,30 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
     if(dragged) return;
     var leaf = e.target.closest ? e.target.closest('.mm-leaf') : null;
     if(leaf){
-      var b1 = MM[+leaf.getAttribute('data-bi')];
-      var k1 = b1.kids[+leaf.getAttribute('data-ki')];
-      var key = keyOf(b1, k1);
-      var on = !done[key];
-      if(on) done[key] = 1; else delete done[key];
-      leaf.classList.toggle('on', on);
-      var tick = leaf.querySelector('.tick');
-      if(on && !tick){
-        var dot = leaf.querySelector('.dot');
-        var cx = +dot.getAttribute('cx'), cy = +dot.getAttribute('cy');
-        var tk = mk('path', 'tick', {
-          d: 'M' + (cx - 2.3).toFixed(1) + ',' + (cy + 0.2).toFixed(1) + 'l1.7,1.8l3,-3.4'
-        });
-        leaf.insertBefore(tk, leaf.querySelector('text'));
-      } else if(!on && tick){
-        leaf.removeChild(tick);
+      /* 只有点圆点热区才切换；点文字、底片都不动，更不能误折叠整条分支 */
+      if(e.target.classList && e.target.classList.contains('hit')){
+        var b1 = MM[+leaf.getAttribute('data-bi')];
+        var k1 = b1.kids[+leaf.getAttribute('data-ki')];
+        var key = keyOf(b1, k1);
+        var on = !done[key];
+        if(on) done[key] = 1; else delete done[key];
+        leaf.classList.toggle('on', on);
+        var tick = leaf.querySelector('.tick');
+        if(on && !tick){
+          var dot = leaf.querySelector('.dot');
+          var cx = +dot.getAttribute('cx'), cy = +dot.getAttribute('cy');
+          var tk = mk('path', 'tick', {
+            d: 'M' + (cx - 2.3).toFixed(1) + ',' + (cy + 0.2).toFixed(1) + 'l1.7,1.8l3,-3.4'
+          });
+          leaf.insertBefore(tk, leaf.querySelector('text'));
+        } else if(!on && tick){
+          leaf.removeChild(tick);
+        }
+        var hitEl2 = leaf.querySelector('.hit title');
+        if(hitEl2) hitEl2.textContent = on ? '取消“已记”' : '标记为“已记”';
+        try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(err){}
+        syncCount();
       }
-      try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(err){}
-      syncCount();
       return;
     }
     var br = e.target.closest ? e.target.closest('.mm-br') : null;
@@ -2571,6 +2590,13 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
 
   function initial(){
     fit();
+    /* 手机屏太窄，全览会小到看不清：放大到可读比例，根节点居中，靠拖动看四周 */
+    if(stage.clientWidth < 760){
+      view.k = Math.max(view.k, 0.78);
+      view.x = stage.clientWidth / 2;
+      view.y = stage.clientHeight / 2;
+      apply();
+    }
   }
   initial();
   window.addEventListener('load', function(){ if(!touched) initial(); });
