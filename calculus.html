@@ -72,13 +72,8 @@ html[data-theme="dark"] .side{background:linear-gradient(180deg,#11141f,var(--bg
 main{padding:0 40px 100px;min-width:0}
 .topbar{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;
   padding:14px 0 12px;background:linear-gradient(180deg,var(--bg) 65%,transparent);backdrop-filter:blur(6px)}
-.search{flex:1;min-width:0;position:relative}
-.search input{
-  width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);
-  border-radius:11px;padding:9px 12px 9px 34px;font:inherit;font-size:13.5px;outline:none;transition:.2s;
-}
-.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.45}
+.tb-title{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
 .icon-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink-2);width:36px;height:36px;
   border-radius:10px;display:grid;place-items:center;cursor:pointer;transition:.18s}
 .icon-btn:hover{color:var(--accent);border-color:var(--accent)}
@@ -262,6 +257,8 @@ footer{color:var(--ink-3);font-size:12px;text-align:center;padding:24px 0 8px;bo
   details{display:block}
   details[open] .ans{display:block}
   .q .why{display:block!important}
+  .mm-stage{height:780px;break-inside:avoid;border:0;box-shadow:none}
+  .mm-tools,.mm-hint{display:none}
 }
 
 /* ---------- 通用辅助 ---------- */
@@ -275,6 +272,7 @@ footer{color:var(--ink-3);font-size:12px;text-align:center;padding:24px 0 8px;bo
 .chain .lb{font-size:12px;color:var(--ink-3);padding:0 2px}
 
 /* ---------- 思维导图（交互式 SVG） ---------- */
+/* ---------- 思维导图（交互式 SVG） ---------- */
 .mm-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
 .mm-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;padding:5px 11px;border-radius:8px;
   border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);cursor:pointer;line-height:1.6}
@@ -283,50 +281,66 @@ footer{color:var(--ink-3);font-size:12px;text-align:center;padding:24px 0 8px;bo
 .mm-count{margin-left:auto;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .mm-count b{color:var(--accent);font-size:13px}
 
-.mm-stage{position:relative;height:min(720px,76vh);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
-  background:radial-gradient(circle at 1px 1px,var(--line) 1px,transparent 0) 0 0/22px 22px,var(--panel);
-  box-shadow:var(--shadow);cursor:grab;touch-action:none}
+.mm-stage{position:relative;height:min(840px,88vh);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:radial-gradient(circle at 1px 1px,var(--line) 1px,transparent 0) 0 0/24px 24px,var(--panel);
+  box-shadow:var(--shadow);cursor:grab;touch-action:none;
+  --mc1:#d97706;--mc2:#0e7490;--mc3:#7c3aed;--mc4:#be123c;--mc5:#15803d;--mc6:#2563eb}
 .mm-stage.dragging{cursor:grabbing}
-html[data-theme="dark"] .mm-stage{background:radial-gradient(circle at 1px 1px,#1f2437 1px,transparent 0) 0 0/22px 22px,var(--panel)}
+html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc4:#fb7185;--mc5:#4ade80;--mc6:#60a5fa;
+  background:radial-gradient(circle at 1px 1px,#241e17 1px,transparent 0) 0 0/24px 24px,var(--panel)}
 .mm-stage svg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 .mm-stage.full{position:fixed;inset:0;height:100vh;width:100vw;border-radius:0;z-index:999;border:0}
+.mm-exit{display:none;position:absolute;right:14px;top:12px;z-index:5;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink-2);font:inherit;font-size:12.5px;
+  padding:6px 12px;border-radius:9px;cursor:pointer;box-shadow:var(--shadow)}
+.mm-exit:hover{color:var(--accent);border-color:var(--accent)}
+.mm-stage.full .mm-exit{display:inline-flex}
 
 .mm-hint{position:absolute;left:14px;bottom:11px;font-size:11.5px;color:var(--ink-3);
   background:var(--panel);border:1px solid var(--line);padding:3px 9px;border-radius:7px;
   pointer-events:none;opacity:.94}
 
-.mm-link{fill:none;stroke:var(--ink-3);stroke-width:1.4;stroke-opacity:.4}
 .mm-node{cursor:pointer}
-.mm-node text{dominant-baseline:middle;fill:var(--ink-2);pointer-events:none}
+.mm-node text{dominant-baseline:middle;pointer-events:none}
 
 .mm-root rect{fill:url(#mmg)}
-.mm-root text{fill:#fff;font-weight:700;font-size:14.5px}
+.mm-root text{fill:#fff;font-weight:700;font-size:16px;letter-spacing:.04em}
 
-.mm-card .card-bg{fill:var(--panel-2);stroke:var(--line);transition:stroke .15s}
-.mm-card:hover .card-bg{stroke:var(--accent);stroke-opacity:.55}
-.mm-card.closed .card-bg{fill:var(--accent-soft);stroke:var(--accent);stroke-opacity:.4}
-.mm-card .no{fill:var(--accent);font-size:10.5px;font-weight:700;font-family:ui-monospace,Menlo,monospace}
-.mm-card .ttl{fill:var(--ink);font-size:13px;font-weight:680}
-.mm-card .go{fill:var(--ink-3);font-size:11px;opacity:.45;pointer-events:auto;cursor:pointer}
-.mm-card .go:hover{fill:var(--accent);opacity:1}
-.mm-card .fold{fill:var(--ink-3);font-size:11px}
+.mm-br.c1{--c:var(--mc1)}
+.mm-br.c2{--c:var(--mc2)}
+.mm-br.c3{--c:var(--mc3)}
+.mm-br.c4{--c:var(--mc4)}
+.mm-br.c5{--c:var(--mc5)}
+.mm-br.c6{--c:var(--mc6)}
+.mm-br .stem{fill:none;stroke:var(--c);stroke-width:2;stroke-opacity:.5}
+.mm-br .spine{stroke:var(--c);stroke-width:1.5;stroke-opacity:.22}
+.mm-br .badge{fill:var(--c);fill-opacity:.92}
+.mm-br .bn{fill:#fff;font-size:10px;font-weight:800;font-family:ui-monospace,Menlo,monospace}
+.mm-br .bt{fill:var(--ink);font-size:15px;font-weight:700}
+.mm-br.closed .bt{fill:var(--ink-2)}
+.mm-br:hover .bt{fill:var(--c)}
+.mm-br .go{fill:var(--ink-3);font-size:12px;opacity:.3;pointer-events:auto;cursor:pointer}
+.mm-br .go:hover{fill:var(--c);opacity:1}
+.mm-br .tri{fill:var(--ink-3);opacity:.5}
+.mm-br:hover .tri{fill:var(--c);opacity:.9}
 
-.mm-chip rect.cbg{fill:var(--panel);stroke:var(--line-2);transition:stroke .15s,fill .15s}
-.mm-chip text{font-size:12px;fill:var(--ink-2);pointer-events:none}
-.mm-chip circle{fill:none;stroke:var(--line);stroke-width:1.3}
-.mm-chip:hover rect.cbg{stroke:var(--accent)}
-.mm-chip:hover circle{stroke:var(--accent)}
-.mm-chip.hot text{fill:var(--accent);font-weight:600}
-.mm-chip.hot rect.cbg{stroke:var(--accent);stroke-opacity:.38}
-.mm-chip.hot circle{stroke:var(--accent);stroke-opacity:.55}
-.mm-chip.on rect.cbg{fill:var(--accent-soft);stroke:var(--accent)}
-.mm-chip.on circle{fill:var(--accent);stroke:var(--accent)}
-.mm-chip.on text{fill:var(--accent)}
+.mm-leaf .hl{fill:var(--c);opacity:0;pointer-events:none;transition:opacity .12s}
+.mm-leaf:hover .hl{opacity:.075}
+.mm-leaf .dot{fill:var(--panel);stroke:var(--c);stroke-width:1.5;stroke-opacity:.45}
+.mm-leaf .tick{fill:none;stroke:#fff;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.mm-leaf text{font-size:12px;fill:var(--ink-2)}
+.mm-leaf.hot .dot{fill:var(--c);fill-opacity:.9;stroke:none}
+.mm-leaf.hot text{fill:var(--ink);font-weight:600}
+.mm-leaf:hover text{fill:var(--c)}
+.mm-leaf.on .dot{fill:var(--c);stroke:none}
+.mm-leaf.on text{fill:var(--c);font-weight:650}
 
 @media (max-width:760px){
-  .mm-stage{height:min(460px,62vh)}
-  .mm-hint{font-size:10.5px;left:10px;bottom:9px;max-width:70%}
+  .mm-stage{height:min(520px,68vh)}
+  .mm-hint{font-size:10.5px;left:10px;bottom:9px;max-width:76%}
   .mm-count{margin-left:0;width:100%;text-align:right}
+  #mm-print{display:none}
+  .mm-btn{padding:5px 9px;font-size:12px}
 }
 
 /* ---------- 自测题：宽屏两列 ---------- */
@@ -341,9 +355,6 @@ html[data-theme="dark"] .mm-stage{background:radial-gradient(circle at 1px 1px,#
 .fx .frac .d{display:inline;border-top:0;padding:0}
 .fx .body{line-height:1.95}
 
-@media (pointer:coarse){
-  .mm-stage{touch-action:pan-y}
-}
 </style>
 </head>
 
@@ -381,10 +392,7 @@ html[data-theme="dark"] .mm-stage{background:radial-gradient(circle at 1px 1px,#
   <main>
     <div class="topbar">
       <a class="ghost-btn" href="index.html">← 首页</a>
-      <div class="search">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="search" placeholder="搜索考点，如：曲率 / 华里士 / 隐函数 / 介值定理">
-      </div>
+      <div class="tb-title">高等数学（上）· 期末冲刺手册</div>
       <button class="ghost-btn" id="print">打印 / 存 PDF</button>
       <button class="icon-btn" id="theme" title="切换深色模式">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -1471,12 +1479,10 @@ html[data-theme="dark"] .mm-stage{background:radial-gradient(circle at 1px 1px,#
     <!-- 09 -->
     <section id="mindmap">
       <div class="sec-head"><span class="sec-num">09</span><h2>思维导图</h2></div>
-      <p class="sec-note">整本书压成一张<b>可以动手的图</b>：拖动平移，<kbd>Ctrl</kbd> + 滚轮缩放，点分支折叠，点叶子左边的小圆点标记"已记住"。双击分支标题或点右侧箭头跳到对应章节。</p>
+      <p class="sec-note">整本书压成一张<b>能动手的图</b>：8 条主枝、64 个考点。拖动平移，<kbd>Ctrl</kbd> + 滚轮缩放；点分支标题折叠，点标题右侧箭头跳到对应章节；点叶子前面的小圆点标记"已记"。<b>实心圆点</b>是高频考点，至少过两遍。</p>
 
       <div class="mm-tools">
         <button class="mm-btn" id="mm-fit">适应窗口</button>
-        <button class="mm-btn" id="mm-in">放大 ＋</button>
-        <button class="mm-btn" id="mm-out">缩小 －</button>
         <button class="mm-btn" id="mm-open">展开全部</button>
         <button class="mm-btn" id="mm-close">收起全部</button>
         <button class="mm-btn" id="mm-full">全屏</button>
@@ -1495,10 +1501,11 @@ html[data-theme="dark"] .mm-stage{background:radial-gradient(circle at 1px 1px,#
           </defs>
           <g id="mm-vp"><g id="mm-world"></g></g>
         </svg>
-        <div class="mm-hint">拖动平移 · Ctrl + 滚轮缩放 · 点分支折叠 · 点圆点标记已记</div>
+        <div class="mm-hint">拖动平移 · Ctrl + 滚轮缩放 · 点标题折叠 · 点圆点标记已记</div>
+        <button class="mm-exit" id="mm-exit">✕ 退出全屏</button>
       </div>
 
-      <div class="callout"><b>怎么用这张图：</b>先点「收起全部」，只看八个分支标题，能说出下面 3 个关键词的，就在叶子上点一下标成"已记"；说不出来的展开回去看对应章节。红底条目是高频考点，至少过两遍。</div>
+      <div class="callout"><b>怎么用这张图：</b>先点「收起全部」，只剩八条主枝，能对每条说出 3 个关键词，就算这一章过关；说不出来的展开回去看对应章节。考前最后一晚只看实心圆点，那是历年卷面出现频率最高的部分。</div>
     </section>
 
     <!-- 10 -->
@@ -2116,41 +2123,116 @@ html[data-theme="dark"] .mm-stage{background:radial-gradient(circle at 1px 1px,#
     });
   });
 
-  /* 搜索过滤 */
-  var input = document.getElementById('search');
-  var cards = [].slice.call(document.querySelectorAll('.card, .tnode, .q'));
-  input.addEventListener('input', function(){
-    var kw = input.value.trim().toLowerCase();
-    if(!kw){
-      cards.forEach(function(c){ c.classList.remove('hidden'); });
-      return;
-    }
-    cards.forEach(function(c){
-      c.classList.toggle('hidden', c.textContent.toLowerCase().indexOf(kw) === -1);
-    });
-  });
 })();
 </script>
 <script>
 (function(){
   var stage = document.getElementById('mm-stage');
   if(!stage) return;
+  try {
+    if(window.matchMedia && window.matchMedia('(pointer:coarse)').matches){
+      var hintEl = document.querySelector('.mm-hint');
+      if(hintEl) hintEl.textContent = '单指拖动 · 双指缩放 · 点标题折叠 · 点圆点标记已记';
+    }
+  } catch(e){}
   var vp = document.getElementById('mm-vp');
   var world = document.getElementById('mm-world');
   var NS = 'http://www.w3.org/2000/svg';
 
-var MM = [{"no":"01","t":"函数与极限","kids":[{"t":"函数四性：有界 / 单调 / 奇偶 / 周期","h":0},{"t":"数列极限 ε–N 定义","h":0},{"t":"单调有界准则","h":0},{"t":"夹逼准则","h":0},{"t":"极限四则运算法则","h":0},{"t":"因式分解 / 有理化 / 抓大头","h":0},{"t":"第一重要极限 sin x/x = 1","h":1},{"t":"第二重要极限 (1+1/x)^x = e","h":1},{"t":"1^∞：e^lim(u−1)v","h":1},{"t":"等价无穷小替换","h":1},{"t":"七种未定式","h":0},{"t":"渐近线：铅直 / 水平 / 斜","h":1}],"sec":"limit"},{"no":"02","t":"连续与间断","kids":[{"t":"连续三条件","h":0},{"t":"左连续 / 右连续","h":0},{"t":"可去间断点","h":0},{"t":"跳跃间断点","h":0},{"t":"无穷间断点","h":0},{"t":"振荡间断点","h":0},{"t":"闭区间：有界 / 最值","h":0},{"t":"零点定理","h":1},{"t":"介值定理","h":1},{"t":"可微 ⟺ 可导 ⇒ 连续 ⇒ 可积","h":1}],"sec":"cont"},{"no":"03","t":"导数与微分","kids":[{"t":"导数定义（三种写法）","h":0},{"t":"左右导数与可导判据","h":0},{"t":"切线 / 法线方程","h":0},{"t":"16 条基本导数公式","h":1},{"t":"四则 + 链式 + 反函数","h":0},{"t":"高阶导数","h":1},{"t":"莱布尼茨公式","h":1},{"t":"隐函数求导","h":1},{"t":"参数方程求导（二阶易错）","h":1},{"t":"对数求导 / 幂指函数","h":0},{"t":"微分 dy = f′(x)dx 与近似","h":0}],"sec":"deriv"},{"no":"04","t":"中值定理与导数应用","kids":[{"t":"费马引理","h":0},{"t":"罗尔定理","h":1},{"t":"拉格朗日中值定理","h":1},{"t":"柯西中值定理","h":0},{"t":"泰勒 / 麦克劳林","h":1},{"t":"辅助函数构造","h":1},{"t":"洛必达法则（三条门槛）","h":0},{"t":"单调性判定","h":0},{"t":"极值两个充分条件","h":1},{"t":"闭区间最值","h":0},{"t":"凹凸性与拐点","h":0},{"t":"曲率 / 曲率半径 / 曲率圆","h":1},{"t":"方程根的个数","h":0}],"sec":"mvt"},{"no":"05","t":"不定积分","kids":[{"t":"20 条基本积分表","h":1},{"t":"第一类换元（凑微分）","h":1},{"t":"第二类换元（三角代换）","h":1},{"t":"根式代换 / 倒代换","h":0},{"t":"分部积分（反对幂三指）","h":1},{"t":"循环积分","h":0},{"t":"有理函数部分分式","h":0},{"t":"三角有理式 / 万能代换","h":0},{"t":"别忘 +C","h":1}],"sec":"integ"},{"no":"06","t":"定积分","kids":[{"t":"定义与可积条件","h":0},{"t":"七条性质","h":0},{"t":"变限积分求导","h":1},{"t":"牛顿–莱布尼茨公式","h":1},{"t":"换元必换限","h":1},{"t":"分部积分","h":0},{"t":"对称区间拆奇偶","h":1},{"t":"周期性","h":0},{"t":"华里士公式","h":1},{"t":"定积分定义求极限","h":0},{"t":"反常积分与 p 判别","h":0},{"t":"面积 / 旋转体体积 / 弧长","h":1}],"sec":"defint"},{"no":"07","t":"微分方程","kids":[{"t":"可分离变量","h":1},{"t":"齐次方程 u = y/x","h":0},{"t":"一阶线性（积分因子）","h":1},{"t":"伯努利方程","h":0},{"t":"可降阶三种","h":0},{"t":"二阶常系数齐次（三种根）","h":1},{"t":"非齐次特解待定系数","h":1}],"sec":"ode"},{"no":"08","t":"公式工具","kids":[{"t":"和差化积 4 条","h":1},{"t":"积化和差 4 条","h":1},{"t":"降幂 / 倍角 / 半角","h":0},{"t":"万能代换","h":0},{"t":"辅助角公式","h":0},{"t":"麦克劳林 8 条","h":1},{"t":"等价无穷小 6 条","h":1}],"sec":"formula"}];
+  /* 8 条主枝 / 64 个考点，h=1 为高频 */
+  var MM = [
+    {no:'01',t:'函数与极限',sec:'limit',kids:[
+      {t:'函数四性',h:0},
+      {t:'极限四则运算',h:0},
+      {t:'单调有界准则',h:0},
+      {t:'夹逼准则',h:0},
+      {t:'第一重要极限',h:1},
+      {t:'第二重要极限',h:1},
+      {t:'1^∞ 型',h:1},
+      {t:'等价无穷小',h:1},
+      {t:'渐近线',h:1}
+    ]},
+    {no:'02',t:'连续与间断',sec:'cont',kids:[
+      {t:'连续三条件',h:0},
+      {t:'四类间断点',h:1},
+      {t:'闭区间最值',h:0},
+      {t:'零点定理',h:1},
+      {t:'介值定理',h:1},
+      {t:'可导⇒连续⇒可积',h:1}
+    ]},
+    {no:'03',t:'导数与微分',sec:'deriv',kids:[
+      {t:'导数定义',h:0},
+      {t:'左右导数',h:0},
+      {t:'切线 / 法线',h:0},
+      {t:'基本导数表',h:1},
+      {t:'高阶导数',h:1},
+      {t:'莱布尼茨公式',h:1},
+      {t:'隐函数求导',h:1},
+      {t:'参数方程求导',h:1},
+      {t:'微分近似',h:0}
+    ]},
+    {no:'04',t:'中值定理',sec:'mvt',kids:[
+      {t:'费马引理',h:0},
+      {t:'罗尔定理',h:1},
+      {t:'拉格朗日',h:1},
+      {t:'柯西中值',h:0},
+      {t:'泰勒 / 麦克劳林',h:1},
+      {t:'辅助函数',h:1},
+      {t:'洛必达',h:0},
+      {t:'极值判别',h:1},
+      {t:'凹凸与拐点',h:0},
+      {t:'曲率圆',h:1}
+    ]},
+    {no:'05',t:'不定积分',sec:'integ',kids:[
+      {t:'基本积分表',h:1},
+      {t:'凑微分',h:1},
+      {t:'三角代换',h:1},
+      {t:'倒代换',h:0},
+      {t:'分部积分',h:1},
+      {t:'循环积分',h:0},
+      {t:'有理函数',h:0},
+      {t:'别忘 +C',h:1}
+    ]},
+    {no:'06',t:'定积分',sec:'defint',kids:[
+      {t:'七条性质',h:0},
+      {t:'变限积分求导',h:1},
+      {t:'牛–莱公式',h:1},
+      {t:'换元必换限',h:1},
+      {t:'对称区间奇偶',h:1},
+      {t:'华里士公式',h:1},
+      {t:'反常积分',h:0},
+      {t:'面积 / 体积',h:1},
+      {t:'弧长',h:0}
+    ]},
+    {no:'07',t:'微分方程',sec:'ode',kids:[
+      {t:'可分离变量',h:1},
+      {t:'齐次 u=y/x',h:0},
+      {t:'一阶线性',h:1},
+      {t:'伯努利',h:0},
+      {t:'二阶常系数',h:1},
+      {t:'特解待定',h:1}
+    ]},
+    {no:'08',t:'公式工具',sec:'formula',kids:[
+      {t:'和差化积',h:1},
+      {t:'积化和差',h:1},
+      {t:'降幂 / 倍角',h:0},
+      {t:'万能代换',h:0},
+      {t:'辅助角',h:0},
+      {t:'麦克劳林 8 条',h:1},
+      {t:'等价无穷小 6 条',h:1}
+    ]}
+  ];
 
-  var KEY = 'cramkit.mm.v1';
+  var KEY = 'cramkit.calc.mm.v2';
   var done = {};
   try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ done = {}; }
 
-  var CW = 404, HDR = 34, CGX = 7, CGAP = 5, CH = 24, VGAP = 14, GAP1 = 58;
+  var ROWH = 24, HDR = 35, VGAP = 16, COLGAP = 18, IND = 20, GAP1 = 62;
+  var ROOT_T = '高等数学（上）', ROOTH = 48;
   var FAMILY = '-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-  var FC = '500 12px ' + FAMILY;
-  var FB = '680 13px ' + FAMILY;
-  var FR = '700 14.5px ' + FAMILY;
-  var FM = '700 10.5px ui-monospace,Menlo,monospace';
+  var FL = '600 12px ' + FAMILY;
+  var FT = '700 15px ' + FAMILY;
+  var FROOT = '700 17px ' + FAMILY;
   var cvs = document.createElement('canvas').getContext('2d');
   function mw(t, f){ cvs.font = f; return cvs.measureText(t).width; }
 
@@ -2172,116 +2254,122 @@ var MM = [{"no":"01","t":"函数与极限","kids":[{"t":"函数四性：有界 /
     var d = document.getElementById('mm-dn'); if(d) d.textContent = countDone();
   }
   function curve(x1, y1, x2, y2){
-    var mx = (x1 + x2) / 2;
+    var dx = x2 - x1, k = Math.min(90, Math.abs(dx) * 0.62) * (dx < 0 ? -1 : 1);
     return 'M' + x1.toFixed(1) + ',' + y1.toFixed(1) +
-           'C' + mx.toFixed(1) + ',' + y1.toFixed(1) + ' ' +
-           mx.toFixed(1) + ',' + y2.toFixed(1) + ' ' + x2.toFixed(1) + ',' + y2.toFixed(1);
+           'C' + (x1 + k).toFixed(1) + ',' + y1.toFixed(1) + ' ' +
+           (x2 - k).toFixed(1) + ',' + y2.toFixed(1) + ' ' + x2.toFixed(1) + ',' + y2.toFixed(1);
+  }
+
+  /* 全局统一列宽，让所有分支的叶子左右对齐 */
+  var maxTw = 0;
+  MM.forEach(function(b){ b.kids.forEach(function(k){ k._w = mw(k.t, FL); if(k._w > maxTw) maxTw = k._w; }); });
+  var COLW = Math.min(200, Math.max(112, Math.round(maxTw) + 20));
+  var BW = IND + COLW * 2 + COLGAP + 4;
+  var rw = Math.max(66, Math.round(mw(ROOT_T, FROOT) / 2) + 24);
+  var ROOTW = rw * 2;
+
+  function bh(b){
+    if(b.closed) return 40;
+    return HDR + Math.ceil(b.kids.length / 2) * ROWH + 6;
   }
 
   function render(){
     while(world.firstChild) world.removeChild(world.firstChild);
 
-    var rootT = '高等数学（上）';
-    var rootW = Math.round(mw(rootT, FR)) + 40, rootH = 44, rw = rootW / 2;
+    /* 1. 左列 01-04，右列 05-08，两列顶部对齐 */
+    var sides = [{ list: MM.slice(4), dir: 1 }, { list: MM.slice(0, 4), dir: -1 }];
+    var H = 0;
 
-    var half = Math.ceil(MM.length / 2);
-    var sides = [
-      { list: MM.slice(0, half), dir: 1 },
-      { list: MM.slice(half), dir: -1 }
-    ];
-
-    // 1. 芯片分行 → 卡片高度 → 纵向堆叠
+    /* 2. 计算每列总高，找最大值 */
     sides.forEach(function(S){
-      S.list.forEach(function(b){
-        b._rows = [];
-        if(!b.closed){
-          var x = 0, row = [];
-          b.kids.forEach(function(k){
-            k._w = Math.round(mw(k.t, FC) + 25);
-            if(row.length && x + k._w > CW - 2 * CGX - 2){ b._rows.push(row); row = []; x = 0; }
-            row.push(k);
-            x += k._w + CGAP;
-          });
-          if(row.length) b._rows.push(row);
-        }
-        var n = b._rows.length;
-        b._h = HDR + 10 + (n ? n * (CH + CGAP) - CGAP + 8 : 0);
-      });
-
-      var y = 0;
-      S.list.forEach(function(b){ b._top = y; y += b._h + VGAP; });
-      S.h = y - VGAP;
-      S.list.forEach(function(b){ b._top -= S.h / 2; });
-      S.bx = S.dir === 1 ? rw + GAP1 : -rw - GAP1 - CW;
+      S.h = 0;
+      S.list.forEach(function(b, i){ S.h += bh(b) + (i ? VGAP : 0); });
+      H = Math.max(H, S.h);
+      S.bx = S.dir === 1 ? rw + GAP1 : -rw - GAP1 - BW;
+    });
+    sides.forEach(function(S){
+      var gap = VGAP;
+      if(S.list.length > 1 && S.h < H){
+        gap = Math.min(28, VGAP + (H - S.h) / (S.list.length - 1));
+      }
+      var y = -H / 2;
+      S.list.forEach(function(b){ b._h = bh(b); b._top = y; y += b._h + gap; });
     });
 
-    // 2. 连线
-    var gLink = mk('g', null, null);
-    world.appendChild(gLink);
-    sides.forEach(function(S){
-      var rootEdge = S.dir * rw;
-      S.list.forEach(function(b){
-        var cardEdge = S.dir === 1 ? S.bx : S.bx + CW;
-        gLink.appendChild(mk('path', 'mm-link', {
-          d: curve(rootEdge, 0, cardEdge, b._top + HDR / 2)
-        }));
-      });
-    });
-
-    // 3. 根节点
-    var rg = mk('g', 'mm-node mm-root', null);
-    rg.appendChild(mk('rect', null, { x: -rw, y: -rootH / 2, width: rootW, height: rootH, rx: 13 }));
-    var rt = mk('text', null, { x: 0, y: 1, 'text-anchor': 'middle' });
-    rt.textContent = rootT;
-    rg.appendChild(rt);
-    world.appendChild(rg);
-
-    // 4. 分支卡与芯片
+    /* 3. 分支（含主枝连线、脊线、叶子） */
     sides.forEach(function(S){
       S.list.forEach(function(b){
         var bi = MM.indexOf(b);
-        var g = mk('g', 'mm-node mm-card' + (b.closed ? ' closed' : ''), { 'data-bi': bi });
-        g.appendChild(mk('rect', 'card-bg', { x: S.bx, y: b._top, width: CW, height: b._h, rx: 12 }));
+        var ci = S.list.indexOf(b) % 6 + 1;
+        var g = mk('g', 'mm-node mm-br c' + ci + (b.closed ? ' closed' : ''),
+                   { 'data-bi': bi });
+        var badgeX = S.bx + IND;
+        var badgeY = b._top + 19;
 
-        var noW = mw(b.no, FM);
-        var tNo = mk('text', 'no', { x: S.bx + 14, y: b._top + HDR / 2 + 1 });
-        tNo.textContent = b.no;
-        g.appendChild(tNo);
+        g.appendChild(mk('path', 'stem', {
+          d: curve(S.dir * rw, 0, badgeX - S.dir * 11, badgeY)
+        }));
 
-        var tT = mk('text', 'ttl', { x: S.bx + 14 + noW + 9, y: b._top + HDR / 2 + 1 });
-        tT.textContent = b.t;
-        g.appendChild(tT);
+        g.appendChild(mk('circle', 'badge', { cx: badgeX, cy: badgeY, r: 11 }));
+        var bn = mk('text', 'bn', { x: badgeX, y: badgeY + 1, 'text-anchor': 'middle' });
+        bn.textContent = b.no;
+        g.appendChild(bn);
 
-        var tGo = mk('text', 'go', { x: S.bx + CW - 32, y: b._top + HDR / 2 + 1, 'text-anchor': 'middle' });
-        tGo.textContent = '→';
-        g.appendChild(tGo);
+        var bt = mk('text', 'bt', { x: badgeX + 16, y: badgeY + 1 });
+        bt.textContent = b.t;
+        g.appendChild(bt);
 
-        var tF = mk('text', 'fold', { x: S.bx + CW - 14, y: b._top + HDR / 2 + 1, 'text-anchor': 'middle' });
-        tF.textContent = b.closed ? '＋' : '－';
-        g.appendChild(tF);
+        var tx0 = badgeX + 16 + mw(b.t, FT) + 8;
+        var triD = b.closed
+          ? 'M' + (tx0 - 2.4) + ',' + (badgeY - 3.4) + 'L' + (tx0 + 3.4) + ',' + badgeY + 'L' + (tx0 - 2.4) + ',' + (badgeY + 3.4) + 'Z'
+          : 'M' + tx0 + ',' + (badgeY - 2.6) + 'L' + (tx0 + 6.2) + ',' + (badgeY - 2.6) + 'L' + (tx0 + 3.1) + ',' + (badgeY + 3.2) + 'Z';
+        g.appendChild(mk('path', 'tri', { d: triD }));
 
-        world.appendChild(g);
+        var goX = S.bx + BW - 30;
+        var go = mk('text', 'go', { x: goX, y: badgeY + 1, 'text-anchor': 'middle' });
+        go.textContent = '→';
+        g.appendChild(go);
 
-        if(b.closed) return;
+        if(!b.closed){
+          var rows = Math.ceil(b.kids.length / 2);
+          var firstY = b._top + HDR + ROWH / 2;
+          var lastY = firstY + (rows - 1) * ROWH;
+          g.appendChild(mk('path', 'spine', {
+            d: 'M' + badgeX + ',' + (badgeY + 12) + 'V' + lastY
+          }));
 
-        b._rows.forEach(function(row, ri){
-          var cx = S.bx + CGX;
-          var cy = b._top + HDR + 10 + ri * (CH + CGAP);
-          row.forEach(function(k){
+          b.kids.forEach(function(k, i){
+            var col = i % 2, row = Math.floor(i / 2);
+            var cx = S.bx + IND + col * (COLW + COLGAP);
+            var cy = firstY + row * ROWH;
             var on = !!done[keyOf(b, k)];
-            var cg = mk('g', 'mm-chip' + (k.h ? ' hot' : '') + (on ? ' on' : ''),
-                        { 'data-bi': bi, 'data-ki': b.kids.indexOf(k) });
-            cg.appendChild(mk('rect', 'cbg', { x: cx, y: cy, width: k._w, height: CH, rx: 6 }));
-            cg.appendChild(mk('circle', null, { cx: cx + 13, cy: cy + CH / 2, r: 4 }));
-            var tx = mk('text', null, { x: cx + 24, y: cy + CH / 2 + 1 });
+            var lg = mk('g', 'mm-leaf' + (k.h ? ' hot' : '') + (on ? ' on' : ''),
+                        { 'data-bi': bi, 'data-ki': i });
+            lg.appendChild(mk('rect', 'hl', { x: cx - 7, y: cy - 9.5, width: COLW - 4, height: 19, rx: 5 }));
+            lg.appendChild(mk('circle', 'dot', { cx: cx, cy: cy, r: 4.6 }));
+            if(on){
+              lg.appendChild(mk('path', 'tick', {
+                d: 'M' + (cx - 2.3).toFixed(1) + ',' + (cy + 0.2).toFixed(1) +
+                   'l1.7,1.8l3,-3.4'
+              }));
+            }
+            var tx = mk('text', null, { x: cx + 15, y: cy + 1 });
             tx.textContent = k.t;
-            cg.appendChild(tx);
-            g.appendChild(cg);
-            cx += k._w + CGAP;
+            lg.appendChild(tx);
+            g.appendChild(lg);
           });
-        });
+        }
+        world.appendChild(g);
       });
     });
+
+    /* 4. 根节点 */
+    var rg = mk('g', 'mm-node mm-root', null);
+    rg.appendChild(mk('rect', null, { x: -rw, y: -ROOTH / 2, width: ROOTW, height: ROOTH, rx: ROOTH / 2 }));
+    var rt = mk('text', null, { x: 0, y: 1, 'text-anchor': 'middle' });
+    rt.textContent = ROOT_T;
+    rg.appendChild(rt);
+    world.appendChild(rg);
   }
 
   /* ---------- 视图 ---------- */
@@ -2293,9 +2381,9 @@ var MM = [{"no":"01","t":"函数与极限","kids":[{"t":"函数四性：有界 /
     var b;
     try { b = world.getBBox(); } catch(e){ return; }
     if(!b.width || !b.height) return;
-    var W = stage.clientWidth || 800, H = stage.clientHeight || 600, pad = 24;
+    var W = stage.clientWidth || 800, H = stage.clientHeight || 600, pad = 20;
     var k = Math.min((W - pad * 2) / b.width, (H - pad * 2) / b.height);
-    k = Math.max(0.14, Math.min(k, 1.15));
+    k = Math.max(0.14, Math.min(k, stage.classList.contains('full') ? 1.55 : 1.15));
     view.k = k;
     view.x = W / 2 - (b.x + b.width / 2) * k;
     view.y = H / 2 - (b.y + b.height / 2) * k;
@@ -2401,20 +2489,32 @@ var MM = [{"no":"01","t":"函数与极限","kids":[{"t":"函数四性：有界 /
   /* ---------- 点击 ---------- */
   world.addEventListener('click', function(e){
     if(dragged) return;
-    var chip = e.target.closest ? e.target.closest('.mm-chip') : null;
-    if(chip){
-      var b1 = MM[+chip.getAttribute('data-bi')];
-      var k1 = b1.kids[+chip.getAttribute('data-ki')];
+    var leaf = e.target.closest ? e.target.closest('.mm-leaf') : null;
+    if(leaf){
+      var b1 = MM[+leaf.getAttribute('data-bi')];
+      var k1 = b1.kids[+leaf.getAttribute('data-ki')];
       var key = keyOf(b1, k1);
-      if(done[key]) delete done[key]; else done[key] = 1;
-      chip.classList.toggle('on');
+      var on = !done[key];
+      if(on) done[key] = 1; else delete done[key];
+      leaf.classList.toggle('on', on);
+      var tick = leaf.querySelector('.tick');
+      if(on && !tick){
+        var dot = leaf.querySelector('.dot');
+        var cx = +dot.getAttribute('cx'), cy = +dot.getAttribute('cy');
+        var tk = mk('path', 'tick', {
+          d: 'M' + (cx - 2.3).toFixed(1) + ',' + (cy + 0.2).toFixed(1) + 'l1.7,1.8l3,-3.4'
+        });
+        leaf.insertBefore(tk, leaf.querySelector('text'));
+      } else if(!on && tick){
+        leaf.removeChild(tick);
+      }
       try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(err){}
       syncCount();
       return;
     }
-    var card = e.target.closest ? e.target.closest('.mm-card') : null;
-    if(!card) return;
-    var b = MM[+card.getAttribute('data-bi')];
+    var br = e.target.closest ? e.target.closest('.mm-br') : null;
+    if(!br) return;
+    var b = MM[+br.getAttribute('data-bi')];
     if(e.target.classList && e.target.classList.contains('go')){
       location.hash = '#' + b.sec;
       return;
@@ -2425,11 +2525,12 @@ var MM = [{"no":"01","t":"函数与极限","kids":[{"t":"函数四性：有界 /
 
   /* ---------- 工具条 ---------- */
   var fullBtn = document.getElementById('mm-full');
+  var exitBtn = document.getElementById('mm-exit');
+  if(exitBtn){
+    exitBtn.addEventListener('click', function(e){ e.stopPropagation(); fullBtn.click(); });
+  }
 
   document.getElementById('mm-fit').addEventListener('click', function(){ touched = false; fit(); });
-  document.getElementById('mm-in').addEventListener('click', function(){ zoomCenter(1.25); });
-  document.getElementById('mm-out').addEventListener('click', function(){ zoomCenter(0.8); });
-
   document.getElementById('mm-open').addEventListener('click', function(){
     MM.forEach(function(b){ b.closed = false; });
     render(); touched = false; fit();
@@ -2469,14 +2570,7 @@ var MM = [{"no":"01","t":"函数与极限","kids":[{"t":"函数四性：有界 /
   syncCount();
 
   function initial(){
-    if(stage.clientWidth < 760){
-      view.k = 0.8;
-      view.x = stage.clientWidth / 2;
-      view.y = stage.clientHeight / 2;
-      apply();
-    } else {
-      fit();
-    }
+    fit();
   }
   initial();
   window.addEventListener('load', function(){ if(!touched) initial(); });
