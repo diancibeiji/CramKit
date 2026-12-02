@@ -138,14 +138,27 @@ li::marker{color:var(--accent);font-size:.9em}
 .fx .body{font-family:"Cambria Math","Latin Modern Math",Georgia,"Times New Roman",serif;font-size:15px;
   font-style:italic;color:var(--ink);line-height:1.9;word-break:break-word}
 .fx .body b{font-style:normal;font-weight:600;font-family:inherit}
-/* 分数：用 inline-block + middle 对齐，分数线落在数学轴上，不随分子高度漂移 */
-.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 .16em;
-  font-size:.95em;line-height:1.15;position:relative;top:-.03em}
-.frac .n{display:block;border-bottom:1.2px solid currentColor;padding:0 .3em}
-.frac .d{display:block;padding:0 .3em}
-sup,sub{font-size:.72em;font-style:normal;line-height:0}
-sup{position:relative;top:-.5em;vertical-align:baseline}
-sub{position:relative;bottom:-.28em;vertical-align:baseline}
+.fx .body .op{font-style:normal;margin:0 .06em}
+/* 分数：grid 两行，行高由内容撑开，分子分母互不重叠 */
+.frac{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;text-align:center;
+  font-size:.94em;line-height:1.35;margin:0 .14em;position:relative;top:-.02em}
+.frac>.fn{display:block;border-bottom:1.2px solid currentColor;padding:0 .32em;white-space:nowrap}
+.frac>.fd{display:block;padding:0 .32em;white-space:nowrap}
+/* 根号：√ + 上划线罩住被开方式 */
+.rad{white-space:nowrap;font-style:normal}
+.rad>.sg{font-style:normal;font-size:1.04em;margin-right:-.02em}
+.rad>.rd{display:inline-block;border-top:1.2px solid currentColor;
+  padding:.02em .18em 0 .12em;line-height:1.32;vertical-align:baseline}
+/* 上下标：交给字体抬升，不再用 top 硬拽（硬拽会让 e^x² 的 2 飘出字面） */
+sup,sub{font-size:.68em;line-height:1.1;font-style:normal;position:static}
+sup{vertical-align:super}
+sub{vertical-align:sub}
+/* 积分：∫ 与上下限，限值用 flex 竖排，宽度参与排版不会和后面内容重叠 */
+.itl{display:inline-flex;align-items:center;vertical-align:-.12em;font-style:normal;letter-spacing:0}
+.itl>.ig{font-size:1.45em;line-height:.8;font-style:normal;margin-right:.16em;font-family:"Times New Roman","Cambria Math",serif}
+.itl>.lm{display:inline-flex;flex-direction:column;justify-content:space-between;height:1.12em;
+  margin:0 .1em 0 0;font-size:1em;line-height:1;font-style:normal}
+.itl>.lm>span{display:block;white-space:nowrap;font-style:normal;font-size:.7em;line-height:1}
 
 /* ---------- example ---------- */
 .ex{border-left:3px solid var(--accent);padding-left:0}
@@ -188,14 +201,17 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 .score b{color:var(--accent);font-size:15px}
 .q{padding:18px 0;border-bottom:1px dashed var(--line)}
 .q:last-child{border-bottom:0}
-.q-t{font-size:14.5px;font-weight:650;margin:0 0 10px;line-height:1.7}
-.q-t .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;
+.q-t{font-size:15px;font-weight:600;margin:0 0 10px;line-height:2.2;
+  font-family:"Cambria Math","Times New Roman",Georgia,"Songti SC",serif}
+.q-t>.n{font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.6}
+.q-t>.n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;
   background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:800;margin-right:8px;vertical-align:1px}
 .opts{display:grid;gap:7px}
-.opt{text-align:left;font:inherit;font-size:14px;padding:9px 13px;border-radius:9px;border:1px solid var(--line);
-  background:var(--panel-2);color:var(--ink-2);cursor:pointer;transition:.16s;display:flex;gap:9px;align-items:flex-start}
+.opt{text-align:left;font:inherit;font-size:14px;padding:9px 13px 9px 36px;border-radius:9px;border:1px solid var(--line);
+  background:var(--panel-2);color:var(--ink-2);cursor:pointer;transition:.16s;display:block;position:relative}
+.opt span.k{position:absolute;left:13px;top:9px}
 .opt:hover:not(.done){border-color:var(--accent);color:var(--ink);transform:translateX(2px)}
-.opt span.k{font-size:11.5px;font-weight:800;color:var(--ink-3);min-width:14px}
+.opt span.k{font-size:11.5px;font-weight:800;color:var(--ink-3);line-height:1.6}
 .opt.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:600}
 .opt.ok span.k{color:var(--ok)}
 .opt.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
@@ -470,9 +486,9 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <div class="callout"><b>三句话记住它：</b>① ε 是<b>任意给定</b>的，δ 是<b>存在</b>的，而且 δ 通常依赖 ε；② δ 不唯一，找到一个够小的就行；③ <b>0 &lt; |x − x₀|</b> 表示"去心"，f 在 x₀ 有没有定义、取什么值，都不影响极限。丢了那个 0，定义就变成"连续"了。</div>
         <p class="lead"><b>证明的四步：</b>任给 ε &gt; 0 → 从 |f(x) − A| &lt; ε 反解出 |x − x₀| 的范围 → 取 δ（必要时取 δ = min(1, …)）→ 验证当 0 &lt; |x − x₀| &lt; δ 时不等式确实成立。最后一步不能省，那是过程分。</p>
         <div class="fgrid">
-          <div class="fx"><span class="lbl">一次函数，直接反解</span><div class="body">lim<sub>x→2</sub> (3x − 1) = 5</div></div>
-          <div class="fx"><span class="lbl">二次函数，先限制范围再放缩</span><div class="body">lim<sub>x→1</sub> (x² + 1) = 2</div></div>
-          <div class="fx"><span class="lbl">数列，反解 n</span><div class="body">lim<sub>n→∞</sub> (n + 1)/n = 1</div></div>
+          <div class="fx"><span class="lbl">一次函数，直接反解</span><div class="body"><span class="op">lim</span><sub>x→2</sub> (3x − 1) = 5</div></div>
+          <div class="fx"><span class="lbl">二次函数，先限制范围再放缩</span><div class="body"><span class="op">lim</span><sub>x→1</sub> (x² + 1) = 2</div></div>
+          <div class="fx"><span class="lbl">数列，反解 n</span><div class="body"><span class="op">lim</span><sub>n→∞</sub> <span class="frac"><span class="fn">n + 1</span><span class="fd">n</span></span> = 1</div></div>
         </div>
         <details><summary>看三个证明的完整写法</summary><div class="ans">
           <p><b>① lim<sub>x→2</sub>(3x − 1) = 5。</b>任给 ε &gt; 0，|(3x − 1) − 5| = 3|x − 2|。要使它小于 ε，只需 |x − 2| &lt; ε/3。取 δ = ε/3，则当 0 &lt; |x − 2| &lt; δ 时，|(3x − 1) − 5| = 3|x − 2| &lt; 3δ = ε。证毕。</p>
@@ -500,10 +516,10 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <h3>极限的四则运算法则 <span class="tag">前提先看</span></h3>
         <p>设 <span class="fx-inline">lim f(x) = A</span>，<span class="fx-inline">lim g(x) = B</span>（<b>A、B 必须是有限数</b>），则：</p>
         <div class="fgrid">
-          <div class="fx"><span class="lbl">加减</span><div class="body">lim (f ± g) = A ± B</div></div>
-          <div class="fx"><span class="lbl">乘法</span><div class="body">lim (f · g) = A · B</div></div>
-          <div class="fx"><span class="lbl">除法</span><div class="body">lim (f / g) = A / B &nbsp;（B ≠ 0）</div></div>
-          <div class="fx"><span class="lbl">常数倍</span><div class="body">lim (c · f) = c · A</div></div>
+          <div class="fx"><span class="lbl">加减</span><div class="body"><span class="op">lim</span> (f ± g) = A ± B</div></div>
+          <div class="fx"><span class="lbl">乘法</span><div class="body"><span class="op">lim</span> (f · g) = A · B</div></div>
+          <div class="fx"><span class="lbl">除法</span><div class="body"><span class="op">lim</span> (f / g) = A / B &nbsp;（B ≠ 0）</div></div>
+          <div class="fx"><span class="lbl">常数倍</span><div class="body"><span class="op">lim</span> (c · f) = c · A</div></div>
         </div>
         <div class="callout warn"><b>两个失效情形：</b>① 两个极限不都是有限数时不能直接拆（∞ − ∞、∞/∞ 要单独判型）；② 分母极限为 0 时不能直接用除法法则，要先约去零因子或判断是否为无穷大。</div>
         <p class="lead"><b>四种常用变形：</b>因式分解约零因子 / 有理化 / 抓大头（x→∞ 看最高次）/ 变量替换（x→a 时令 t = x − a）。</p>
@@ -522,13 +538,13 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
       <div class="card">
         <h3>两个重要极限 <span class="tag">必背</span></h3>
         <div class="fgrid">
-          <div class="fx"><span class="lbl">第一个</span><div class="body">lim<sub>x→0</sub> <span class="frac"><span class="n">sin x</span><span class="d">x</span></span> = 1</div></div>
-          <div class="fx"><span class="lbl">第二个</span><div class="body">lim<sub>x→∞</sub> (1 + <span class="frac"><span class="n">1</span><span class="d">x</span></span>)<sup>x</sup> = e</div></div>
-          <div class="fx"><span class="lbl">等价形式</span><div class="body">lim<sub>x→0</sub> (1 + x)<sup>1/x</sup> = e</div></div>
-          <div class="fx"><span class="lbl">推广</span><div class="body">lim<sub>x→∞</sub> (1 + <span class="frac"><span class="n">k</span><span class="d">x</span></span>)<sup>x</sup> = e<sup>k</sup> &nbsp;;&nbsp; lim<sub>x→0</sub> (1 + kx)<sup>1/x</sup> = e<sup>k</sup></div></div>
+          <div class="fx"><span class="lbl">第一个</span><div class="body"><span class="op">lim</span><sub>x→0</sub> <span class="frac"><span class="fn"><span class="op">sin</span> x</span><span class="fd">x</span></span> = 1</div></div>
+          <div class="fx"><span class="lbl">第二个</span><div class="body"><span class="op">lim</span><sub>x→∞</sub> (1 + <span class="frac"><span class="fn">1</span><span class="fd">x</span></span>)<sup>x</sup> = e</div></div>
+          <div class="fx"><span class="lbl">等价形式</span><div class="body"><span class="op">lim</span><sub>x→0</sub> (1 + x)<sup>1/x</sup> = e</div></div>
+          <div class="fx"><span class="lbl">推广</span><div class="body"><span class="op">lim</span><sub>x→∞</sub> (1 + <span class="frac"><span class="fn">k</span><span class="fd">x</span></span>)<sup>x</sup> = e<sup>k</sup> &nbsp;;&nbsp; <span class="op">lim</span><sub>x→0</sub> (1 + kx)<sup>1/x</sup> = e<sup>k</sup></div></div>
         </div>
         <p class="lead">第一个极限的本质是 <span class="fx-inline">sin x ~ x</span>；第二个本质是 <span class="fx-inline">1<sup>∞</sup></span> 型，用下面的万能公式一步出结果。</p>
-        <div class="fx" style="max-width:460px"><span class="lbl">1<sup>∞</sup> 万能公式</span><div class="body">lim u<sup>v</sup> = e<sup> lim (u − 1) · v</sup></div></div>
+        <div class="fx" style="max-width:460px"><span class="lbl">1<sup>∞</sup> 万能公式</span><div class="body"><span class="op">lim</span> u<sup>v</sup> = e<sup> <span class="op">lim</span> (u − 1) · v</sup></div></div>
         <p class="lead">推导：<span class="fx-inline">u<sup>v</sup> = e<sup>v ln u</sup></span>，而 <span class="fx-inline">ln u = ln(1 + (u−1)) ~ u − 1</span>（因为 u → 1）。</p>
       </div>
 
@@ -542,12 +558,12 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <tr><td>等价无穷小</td><td>= 1</td><td>β ~ α</td></tr>
         </table></div>
         <div class="fgrid">
-          <div class="fx"><span class="lbl">一阶（x→0）</span><div class="body">sin x ~ tan x ~ arcsin x ~ arctan x ~ ln(1+x) ~ e<sup>x</sup>−1 ~ x</div></div>
-          <div class="fx"><span class="lbl">二阶</span><div class="body">1 − cos x ~ <span class="frac"><span class="n">1</span><span class="d">2</span></span>x<sup>2</sup></div></div>
-          <div class="fx"><span class="lbl">幂型</span><div class="body">(1+x)<sup>α</sup> − 1 ~ αx &nbsp;;&nbsp; a<sup>x</sup> − 1 ~ x ln a</div></div>
-          <div class="fx"><span class="lbl">三阶</span><div class="body">x − sin x ~ <span class="frac"><span class="n">x<sup>3</sup></span><span class="d">6</span></span> &nbsp;;&nbsp; tan x − x ~ <span class="frac"><span class="n">x<sup>3</sup></span><span class="d">3</span></span></div></div>
-          <div class="fx"><span class="lbl">二阶 / 三阶</span><div class="body">x − ln(1+x) ~ <span class="frac"><span class="n">x<sup>2</sup></span><span class="d">2</span></span> &nbsp;;&nbsp; arcsin x − x ~ <span class="frac"><span class="n">x<sup>3</sup></span><span class="d">6</span></span></div></div>
-          <div class="fx"><span class="lbl">复合型</span><div class="body">ln(1 + sin x) ~ sin x ~ x &nbsp;（整体替换，先看整体是否 → 0）</div></div>
+          <div class="fx"><span class="lbl">一阶（x→0）</span><div class="body"><span class="op">sin</span> x ~ <span class="op">tan</span> x ~ <span class="op">arcsin</span> x ~ <span class="op">arctan</span> x ~ <span class="op">ln</span>(1+x) ~ e<sup>x</sup>−1 ~ x</div></div>
+          <div class="fx"><span class="lbl">二阶</span><div class="body">1 − <span class="op">cos</span> x ~ <span class="frac"><span class="fn">1</span><span class="fd">2</span></span>x<sup>2</sup></div></div>
+          <div class="fx"><span class="lbl">幂型</span><div class="body">(1+x)<sup>α</sup> − 1 ~ αx &nbsp;;&nbsp; a<sup>x</sup> − 1 ~ x <span class="op">ln</span> a</div></div>
+          <div class="fx"><span class="lbl">三阶</span><div class="body">x − <span class="op">sin</span> x ~ <span class="frac"><span class="fn">x<sup>3</sup></span><span class="fd">6</span></span> &nbsp;;&nbsp; <span class="op">tan</span> x − x ~ <span class="frac"><span class="fn">x<sup>3</sup></span><span class="fd">3</span></span></div></div>
+          <div class="fx"><span class="lbl">二阶 / 三阶</span><div class="body">x − <span class="op">ln</span>(1+x) ~ <span class="frac"><span class="fn">x<sup>2</sup></span><span class="fd">2</span></span> &nbsp;;&nbsp; <span class="op">arcsin</span> x − x ~ <span class="frac"><span class="fn">x<sup>3</sup></span><span class="fd">6</span></span></div></div>
+          <div class="fx"><span class="lbl">复合型</span><div class="body"><span class="op">ln</span>(1 + <span class="op">sin</span> x) ~ <span class="op">sin</span> x ~ x &nbsp;（整体替换，先看整体是否 → 0）</div></div>
         </div>
         <div class="callout warn"><b>替换的合法边界：</b>乘除结构中可整体替换；<b>加减结构中，若替换后主项相消，必须改用泰勒</b>。判定口诀——替换后是否"减没了"，减没了就不许换。</div>
       </div>
@@ -581,19 +597,19 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
       <div class="card ex">
         <h3>典型例题 <span class="tag">七种结构全覆盖</span></h3>
 
-        <div class="qbox"><span class="idx">例 1</span> 夹逼准则：求 lim<sub>n→∞</sub> ( <span class="frac"><span class="n">1</span><span class="d">√(n²+1)</span></span> + <span class="frac"><span class="n">1</span><span class="d">√(n²+2)</span></span> + … + <span class="frac"><span class="n">1</span><span class="d">√(n²+n)</span></span> )</div>
+        <div class="qbox"><span class="idx">例 1</span> 夹逼准则：求 lim<sub>n→∞</sub> ( <span class="frac"><span class="fn">1</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">n²+1</span></span></span></span> + <span class="frac"><span class="fn">1</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">n²+2</span></span></span></span> + … + <span class="frac"><span class="fn">1</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">n²+n</span></span></span></span> )</div>
         <details><summary>看解析</summary><div class="ans">
-          <p>共 n 项，每项介于 <span class="fx-inline">1/√(n²+n)</span> 与 <span class="fx-inline">1/√(n²+1)</span> 之间：</p>
-          <p><span class="fx-inline">n/√(n²+n) ≤ S<sub>n</sub> ≤ n/√(n²+1)</span></p>
-          <p>两端极限都是 <span class="fx-inline">lim n/√(n²+n) = lim 1/√(1+1/n) = 1</span>，故原式 = <b>1</b>。</p>
+          <p>共 n 项，每项介于 <span class="fx-inline"><span class="frac"><span class="fn">1</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">n²+n</span></span></span></span></span> 与 <span class="fx-inline"><span class="frac"><span class="fn">1</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">n²+1</span></span></span></span></span> 之间：</p>
+          <p><span class="fx-inline"><span class="frac"><span class="fn">n</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">n²+n</span></span></span></span> ≤ S<sub>n</sub> ≤ <span class="frac"><span class="fn">n</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">n²+1</span></span></span></span></span></p>
+          <p>两端极限都是 <span class="fx-inline">lim <span class="frac"><span class="fn">n</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">n²+n</span></span></span></span> = lim <span class="frac"><span class="fn">1</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">1+1/n</span></span></span></span> = 1</span>，故原式 = <b>1</b>。</p>
           <p><b>要点：</b>n 项和先"统一分母"放缩，两端都能算出同一个数才能夹。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 2</span> 单调有界：设 a<sub>1</sub> = √2，a<sub>n+1</sub> = √(2 + a<sub>n</sub>)，证明 {a<sub>n</sub>} 收敛并求极限。</div>
+        <div class="qbox"><span class="idx">例 2</span> 单调有界：设 a<sub>1</sub> = √2，a<sub>n+1</sub> = <span class="rad"><span class="sg">√</span><span class="rd">2 + a<sub>n</sub></span></span>，证明 {a<sub>n</sub>} 收敛并求极限。</div>
         <details><summary>看解析</summary><div class="ans">
-          <p><b>① 有界：</b>归纳证 a<sub>n</sub> &lt; 2。a<sub>1</sub> = √2 &lt; 2；若 a<sub>n</sub> &lt; 2，则 a<sub>n+1</sub> = √(2+a<sub>n</sub>) &lt; √4 = 2。</p>
-          <p><b>② 单调：</b>a<sub>n+1</sub> − a<sub>n</sub> = √(2+a<sub>n</sub>) − a<sub>n</sub> = <span class="frac"><span class="n">2 + a<sub>n</sub> − a<sub>n</sub><sup>2</sup></span><span class="d">√(2+a<sub>n</sub>) + a<sub>n</sub></span></span>，分子 = (2−a<sub>n</sub>)(1+a<sub>n</sub>) &gt; 0，故递增。</p>
-          <p><b>③ 求值：</b>由准则极限存在，设 lim a<sub>n</sub> = A，对 a<sub>n+1</sub> = √(2+a<sub>n</sub>) 两边取极限得 A = √(2+A)，解得 A = 2（A = −1 舍）。</p>
+          <p><b>① 有界：</b>归纳证 a<sub>n</sub> &lt; 2。a<sub>1</sub> = √2 &lt; 2；若 a<sub>n</sub> &lt; 2，则 a<sub>n+1</sub> = <span class="rad"><span class="sg">√</span><span class="rd">2 + a<sub>n</sub></span></span> &lt; √4 = 2。</p>
+          <p><b>② 单调：</b>a<sub>n+1</sub> − a<sub>n</sub> = <span class="rad"><span class="sg">√</span><span class="rd">2 + a<sub>n</sub></span></span> − a<sub>n</sub> = <span class="frac"><span class="fn">2 + a<sub>n</sub> − a<sub>n</sub><sup>2</sup></span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">2 + a<sub>n</sub></span></span> + a<sub>n</sub></span></span>，分子 = (2−a<sub>n</sub>)(1+a<sub>n</sub>) &gt; 0，故递增。</p>
+          <p><b>③ 求值：</b>由准则极限存在，设 lim a<sub>n</sub> = A，对 a<sub>n+1</sub> = <span class="rad"><span class="sg">√</span><span class="rd">2 + a<sub>n</sub></span></span> 两边取极限得 A = <span class="rad"><span class="sg">√</span><span class="rd">2+A</span></span>，解得 A = 2（A = −1 舍）。</p>
         </div></details>
 
         <div class="qbox"><span class="idx">例 3</span> 第二重要极限：求 lim<sub>x→0</sub> (1 + 3x)<sup>1/x</sup></div>
@@ -602,29 +618,29 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <p>故原式 = <b>e<sup>3</sup></b>。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 4</span> 有理化：求 lim<sub>x→0</sub> <span class="frac"><span class="n">√(1+x) − 1</span><span class="d">x</span></span></div>
+        <div class="qbox"><span class="idx">例 4</span> 有理化：求 lim<sub>x→0</sub> <span class="frac"><span class="fn"><span class="rad"><span class="sg">√</span><span class="rd">1+x</span></span> − 1</span><span class="fd">x</span></span></div>
         <details><summary>看解析</summary><div class="ans">
-          <p><b>法一（有理化）：</b>分子分母同乘 <span class="fx-inline">√(1+x) + 1</span>，分子变 <span class="fx-inline">x</span>，约去后得 <span class="fx-inline">1/(√(1+x)+1) → 1/2</span>。</p>
+          <p><b>法一（有理化）：</b>分子分母同乘 <span class="fx-inline"><span class="rad"><span class="sg">√</span><span class="rd">1+x</span></span> + 1</span>，分子变 <span class="fx-inline">x</span>，约去后得 <span class="fx-inline">1/(<span class="rad"><span class="sg">√</span><span class="rd">1+x</span></span>+1) → 1/2</span>。</p>
           <p><b>法二（等价）：</b><span class="fx-inline">(1+x)<sup>1/2</sup> − 1 ~ ½x</span>，直接得 <b>1/2</b>。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 5</span> 加减必须用泰勒：求 lim<sub>x→0</sub> <span class="frac"><span class="n">tan x − sin x</span><span class="d">x<sup>3</sup></span></span></div>
+        <div class="qbox"><span class="idx">例 5</span> 加减必须用泰勒：求 lim<sub>x→0</sub> <span class="frac"><span class="fn">tan x − sin x</span><span class="fd">x<sup>3</sup></span></span></div>
         <details><summary>看解析</summary><div class="ans">
           <p><b>错解：</b>tan x ~ x，sin x ~ x，分子 = 0。错在加减相消。</p>
-          <p><b>正解：</b>tan x − sin x = sin x (1/cos x − 1) = sin x · <span class="frac"><span class="n">1 − cos x</span><span class="d">cos x</span></span> ~ x · (x²/2) = x³/2。</p>
+          <p><b>正解：</b>tan x − sin x = sin x (1/cos x − 1) = sin x · <span class="frac"><span class="fn">1 − cos x</span><span class="fd">cos x</span></span> ~ x · (x²/2) = x³/2。</p>
           <p>故原式 = <b>1/2</b>。这道题几乎每张卷子都有变体。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 6</span> 幂指函数：求 lim<sub>x→0⁺</sub> x<sup>x</sup></div>
+        <div class="qbox"><span class="idx">例 6</span> 幂指函数：求 lim<sub>x→0+</sub> x<sup>x</sup></div>
         <details><summary>看解析</summary><div class="ans">
-          <p>属 0<sup>0</sup> 型。取对数：<span class="fx-inline">x<sup>x</sup> = e<sup>x ln x</sup></span>，而 <span class="fx-inline">lim<sub>x→0⁺</sub> x ln x = lim (ln x)/(1/x) = lim (1/x)/(−1/x²) = lim(−x) = 0</span>。</p>
+          <p>属 0<sup>0</sup> 型。取对数：<span class="fx-inline">x<sup>x</sup> = e<sup>x ln x</sup></span>，而 <span class="fx-inline">lim<sub>x→0+</sub> x ln x = lim (ln x)/(1/x) = lim (1/x)/(−1/x²) = lim(−x) = 0</span>。</p>
           <p>故原式 = <b>e<sup>0</sup> = 1</b>。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 7</span> 渐近线：求 y = <span class="frac"><span class="n">x² + x</span><span class="d">x − 1</span></span> 的所有渐近线。</div>
+        <div class="qbox"><span class="idx">例 7</span> 渐近线：求 y = <span class="frac"><span class="fn">x² + x</span><span class="fd">x − 1</span></span> 的所有渐近线。</div>
         <details><summary>看解析</summary><div class="ans">
           <p><b>铅直：</b>分母零点 x = 1，且 lim<sub>x→1</sub> y = ∞，故 <b>x = 1</b>。</p>
-          <p><b>斜：</b>作除法 y = x + 2 + <span class="frac"><span class="n">2</span><span class="d">x − 1</span></span>，当 x → ∞ 时余项 → 0，故 <b>y = x + 2</b>。</p>
+          <p><b>斜：</b>作除法 y = x + 2 + <span class="frac"><span class="fn">2</span><span class="fd">x − 1</span></span>，当 x → ∞ 时余项 → 0，故 <b>y = x + 2</b>。</p>
           <p><b>水平：</b>因已有斜渐近线，无水平渐近线。</p>
         </div></details>
       </div>
@@ -646,8 +662,8 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
       <div class="card">
         <h3>连续的三个等价说法</h3>
         <div class="fgrid">
-          <div class="fx"><span class="lbl">增量式</span><div class="body">lim<sub>Δx→0</sub> Δy = 0</div></div>
-          <div class="fx"><span class="lbl">极限式</span><div class="body">lim<sub>x→x₀</sub> f(x) = f(x₀)</div></div>
+          <div class="fx"><span class="lbl">增量式</span><div class="body"><span class="op">lim</span><sub>Δx→0</sub> Δy = 0</div></div>
+          <div class="fx"><span class="lbl">极限式</span><div class="body"><span class="op">lim</span><sub>x→x₀</sub> f(x) = f(x₀)</div></div>
           <div class="fx"><span class="lbl">三条件</span><div class="body">有定义 + 极限存在 + 两者相等</div></div>
           <div class="fx"><span class="lbl">单侧</span><div class="body">左连续 f(x₀⁻) = f(x₀)，右连续同理</div></div>
         </div>
@@ -700,7 +716,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
       <div class="card ex">
         <h3>典型例题</h3>
 
-        <div class="qbox"><span class="idx">例 1</span> 设 f(x) = <span class="frac"><span class="n">sin x</span><span class="d">x</span></span>（x ≠ 0），f(0) = a。问 a 取何值时 f 在 x = 0 连续？</div>
+        <div class="qbox"><span class="idx">例 1</span> 设 f(x) = <span class="frac"><span class="fn">sin x</span><span class="fd">x</span></span>（x ≠ 0），f(0) = a。问 a 取何值时 f 在 x = 0 连续？</div>
         <details><summary>看解析</summary><div class="ans">
           <p>lim<sub>x→0</sub> (sin x)/x = 1（第一个重要极限），故只需 <b>a = 1</b>。</p>
           <p>此时 x = 0 是可去间断点被"补上"的典型例子。</p>
@@ -714,7 +730,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <p><b>要点：</b>先连续后可导，两步缺一不可。只令导数相等而不验连续是常见错解。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 3</span> 求 f(x) = <span class="frac"><span class="n">x</span><span class="d">|x|</span></span> 的间断点并分类。</div>
+        <div class="qbox"><span class="idx">例 3</span> 求 f(x) = <span class="frac"><span class="fn">x</span><span class="fd">|x|</span></span> 的间断点并分类。</div>
         <details><summary>看解析</summary><div class="ans">
           <p>无定义点只有 x = 0。左极限 = −1，右极限 = 1，都存在但不相等。</p>
           <p>故 x = 0 是<b>跳跃间断点（第一类）</b>。</p>
@@ -752,27 +768,27 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
       <div class="card">
         <h3>导数的定义 <span class="tag">三种写法都要认得</span></h3>
         <div class="fgrid">
-          <div class="fx"><span class="lbl">标准式</span><div class="body">f′(x₀) = lim<sub>Δx→0</sub> <span class="frac"><span class="n">f(x₀+Δx) − f(x₀)</span><span class="d">Δx</span></span></div></div>
-          <div class="fx"><span class="lbl">等价式</span><div class="body">f′(x₀) = lim<sub>x→x₀</sub> <span class="frac"><span class="n">f(x) − f(x₀)</span><span class="d">x − x₀</span></span></div></div>
-          <div class="fx"><span class="lbl">几何意义</span><div class="body">曲线在该点切线的斜率 k = tan α</div></div>
+          <div class="fx"><span class="lbl">标准式</span><div class="body">f′(x₀) = <span class="op">lim</span><sub>Δx→0</sub> <span class="frac"><span class="fn">f(x₀+Δx) − f(x₀)</span><span class="fd">Δx</span></span></div></div>
+          <div class="fx"><span class="lbl">等价式</span><div class="body">f′(x₀) = <span class="op">lim</span><sub>x→x₀</sub> <span class="frac"><span class="fn">f(x) − f(x₀)</span><span class="fd">x − x₀</span></span></div></div>
+          <div class="fx"><span class="lbl">几何意义</span><div class="body">曲线在该点切线的斜率 k = <span class="op">tan</span> α</div></div>
           <div class="fx"><span class="lbl">可导判据</span><div class="body">f′₋(x₀) = f′₊(x₀)（都存在且相等）</div></div>
         </div>
         <p class="lead"><b>切线方程：</b><span class="fx-inline">y − f(x₀) = f′(x₀)(x − x₀)</span>；<b>法线方程：</b>斜率为 <span class="fx-inline">−1/f′(x₀)</span>（f′(x₀) ≠ 0）。</p>
         <div class="callout"><b>用定义求极限的固定套路：</b>把式子凑成 <span class="fx-inline">[f(x₀+□) − f(x₀)]/□</span> 的形状，多出的系数提出来。例如 <span class="fx-inline">lim<sub>h→0</sub>[f(x₀+2h) − f(x₀−h)]/h = 3f′(x₀)</span>。</div>
       </div>
 
-      <div class="card">
+      <div class="card" id="dtbl">
         <h3>基本导数表 <span class="tag">16 条，必须条件反射</span></h3>
         <div class="fgrid">
           <div class="fx"><span class="lbl">幂</span><div class="body">(x<sup>μ</sup>)′ = μx<sup>μ−1</sup></div></div>
-          <div class="fx"><span class="lbl">指数</span><div class="body">(a<sup>x</sup>)′ = a<sup>x</sup> ln a &nbsp;;&nbsp; (e<sup>x</sup>)′ = e<sup>x</sup></div></div>
-          <div class="fx"><span class="lbl">对数</span><div class="body">(ln x)′ = 1/x &nbsp;;&nbsp; (log<sub>a</sub>x)′ = 1/(x ln a)</div></div>
-          <div class="fx"><span class="lbl">三角</span><div class="body">(sin x)′ = cos x &nbsp;;&nbsp; (cos x)′ = −sin x</div></div>
-          <div class="fx"><span class="lbl">三角</span><div class="body">(tan x)′ = sec²x &nbsp;;&nbsp; (cot x)′ = −csc²x</div></div>
-          <div class="fx"><span class="lbl">三角</span><div class="body">(sec x)′ = sec x tan x &nbsp;;&nbsp; (csc x)′ = −csc x cot x</div></div>
-          <div class="fx"><span class="lbl">反三角</span><div class="body">(arcsin x)′ = 1/√(1−x²)</div></div>
-          <div class="fx"><span class="lbl">反三角</span><div class="body">(arccos x)′ = −1/√(1−x²)</div></div>
-          <div class="fx"><span class="lbl">反三角</span><div class="body">(arctan x)′ = 1/(1+x²) &nbsp;;&nbsp; (arccot x)′ = −1/(1+x²)</div></div>
+          <div class="fx"><span class="lbl">指数</span><div class="body">(a<sup>x</sup>)′ = a<sup>x</sup> <span class="op">ln</span> a &nbsp;;&nbsp; (e<sup>x</sup>)′ = e<sup>x</sup></div></div>
+          <div class="fx"><span class="lbl">对数</span><div class="body">(<span class="op">ln</span> x)′ = <span class="frac"><span class="fn">1</span><span class="fd">x</span></span> &nbsp;;&nbsp; (<span class="op">log</span><sub>a</sub>x)′ = <span class="frac"><span class="fn">1</span><span class="fd">x ln a</span></span></div></div>
+          <div class="fx"><span class="lbl">三角</span><div class="body">(<span class="op">sin</span> x)′ = <span class="op">cos</span> x &nbsp;;&nbsp; (<span class="op">cos</span> x)′ = −<span class="op">sin</span> x</div></div>
+          <div class="fx"><span class="lbl">三角</span><div class="body">(<span class="op">tan</span> x)′ = sec²x &nbsp;;&nbsp; (<span class="op">cot</span> x)′ = −csc²x</div></div>
+          <div class="fx"><span class="lbl">三角</span><div class="body">(<span class="op">sec</span> x)′ = <span class="op">sec</span> x <span class="op">tan</span> x &nbsp;;&nbsp; (<span class="op">csc</span> x)′ = −<span class="op">csc</span> x <span class="op">cot</span> x</div></div>
+          <div class="fx"><span class="lbl">反三角</span><div class="body">(<span class="op">arcsin</span> x)′ = <span class="frac"><span class="fn">1</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">1−x²</span></span></span></span></div></div>
+          <div class="fx"><span class="lbl">反三角</span><div class="body">(<span class="op">arccos</span> x)′ = −<span class="frac"><span class="fn">1</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">1−x²</span></span></span></span></div></div>
+          <div class="fx"><span class="lbl">反三角</span><div class="body">(<span class="op">arctan</span> x)′ = <span class="frac"><span class="fn">1</span><span class="fd">1+x²</span></span> &nbsp;;&nbsp; (arccot x)′ = −<span class="frac"><span class="fn">1</span><span class="fd">1+x²</span></span></div></div>
         </div>
       </div>
 
@@ -781,12 +797,12 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <div class="fgrid">
           <div class="fx"><span class="lbl">和差</span><div class="body">(u ± v)′ = u′ ± v′</div></div>
           <div class="fx"><span class="lbl">乘积</span><div class="body">(uv)′ = u′v + uv′</div></div>
-          <div class="fx"><span class="lbl">商</span><div class="body">(u/v)′ = (u′v − uv′)/v²</div></div>
+          <div class="fx"><span class="lbl">商</span><div class="body">(u/v)′ = <span class="frac"><span class="fn">u′v − uv′</span><span class="fd">v²</span></span></div></div>
           <div class="fx"><span class="lbl">链式</span><div class="body">dy/dx = (dy/du)·(du/dx)</div></div>
           <div class="fx"><span class="lbl">反函数</span><div class="body">[f⁻¹(y)]′ = 1/f′(x)</div></div>
           <div class="fx"><span class="lbl">复合多层</span><div class="body">由外向内逐层剥，每层乘上内层导数</div></div>
         </div>
-        <div class="callout warn"><b>最常见的错误：</b><span class="fx-inline">(sin 2x)′ = cos 2x</span>（漏乘 2）、<span class="fx-inline">(e<sup>−x</sup>)′ = e<sup>−x</sup></span>（漏乘 −1）、<span class="fx-inline">(ln 3x)′ = 1/(3x)</span>（漏乘 3）。每剥一层都要乘内层导数。</div>
+        <div class="callout warn"><b>最常见的错误：</b><span class="fx-inline">(sin 2x)′ = cos 2x</span>（漏乘 2）、<span class="fx-inline">(e<sup>−x</sup>)′ = e<sup>−x</sup></span>（漏乘 −1）、<span class="fx-inline">(ln 3x)′ = <span class="frac"><span class="fn">1</span><span class="fd">3x</span></span></span>（漏乘 3）。每剥一层都要乘内层导数。</div>
       </div>
 
       <div class="card">
@@ -798,7 +814,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <tr><td>sin x</td><td>sin(x + nπ/2)</td></tr>
           <tr><td>cos x</td><td>cos(x + nπ/2)</td></tr>
           <tr><td>ln x</td><td>(−1)<sup>n−1</sup>(n−1)! / x<sup>n</sup></td></tr>
-          <tr><td>1/x</td><td>(−1)<sup>n</sup> n! / x<sup>n+1</sup></td></tr>
+          <tr><td><span class="frac"><span class="fn">1</span><span class="fd">x</span></span></td><td>(−1)<sup>n</sup> n! / x<sup>n+1</sup></td></tr>
           <tr><td>x<sup>m</sup></td><td>m(m−1)…(m−n+1) x<sup>m−n</sup></td></tr>
         </table></div>
         <div class="fx" style="max-width:520px"><span class="lbl">莱布尼茨公式</span><div class="body">(uv)<sup>(n)</sup> = Σ<sub>k=0</sub><sup>n</sup> C(n,k) u<sup>(k)</sup> v<sup>(n−k)</sup></div></div>
@@ -814,7 +830,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <tr><td><b>幂指函数</b> u<sup>v</sup></td><td>取对数：ln y = v ln u，再两边求导</td><td>也可直接写 y′ = y(v′ln u + v u′/u)</td></tr>
           <tr><td><b>多因子连乘除</b></td><td>两边取对数化乘除为加减</td><td>适合 y = Πf<sub>i</sub>(x) 型</td></tr>
         </table></div>
-        <div class="fx" style="max-width:520px"><span class="lbl">参数方程二阶导</span><div class="body">d²y/dx² = <span class="frac"><span class="n">y″(t)·x′(t) − y′(t)·x″(t)</span><span class="d">[x′(t)]<sup>3</sup></span></span></div></div>
+        <div class="fx" style="max-width:520px"><span class="lbl">参数方程二阶导</span><div class="body">d²y/dx² = <span class="frac"><span class="fn">y″(t)·x′(t) − y′(t)·x″(t)</span><span class="fd">[x′(t)]<sup>3</sup></span></span></div></div>
       </div>
 
       <div class="card ex">
@@ -841,7 +857,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <p>x′ = −a sin t，y′ = b cos t。</p>
           <p><b>一阶：</b>dy/dx = b cos t / (−a sin t) = −(b/a)·cot t。</p>
           <p><b>二阶：</b>d/dt[−(b/a)cot t] = (b/a)csc²t，再除以 x′ = −a sin t：</p>
-          <p>d²y/dx² = (b/a)csc²t / (−a sin t) = −<span class="frac"><span class="n">b</span><span class="d">a² sin³t</span></span>。</p>
+          <p>d²y/dx² = (b/a)csc²t / (−a sin t) = −<span class="frac"><span class="fn">b</span><span class="fd">a² sin³t</span></span>。</p>
           <p><b>易错：</b>直接写 y″/x″ = (−b sin t)/(−a cos t) 是错的。</p>
         </div></details>
 
@@ -862,7 +878,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
 
         <div class="qbox"><span class="idx">例 6</span> 求 y = √x 在 x = 1 处的微分，并用它近似 √1.02。</div>
         <details><summary>看解析</summary><div class="ans">
-          <p>y′ = 1/(2√x)，在 x = 1 处 y′ = 1/2，故 dy = ½ dx。</p>
+          <p>y′ = <span class="frac"><span class="fn">1</span><span class="fd">2√x</span></span>，在 x = 1 处 y′ = 1/2，故 dy = ½ dx。</p>
           <p>取 Δx = 0.02：√1.02 ≈ 1 + ½(0.02) = <b>1.01</b>（真实值约 1.00995）。</p>
           <p><b>公式：</b>f(x₀+Δx) ≈ f(x₀) + f′(x₀)Δx，Δx 越小越准。</p>
         </div></details>
@@ -889,8 +905,8 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <tr><td><b>费马引理</b></td><td>x₀ 为极值点且 f 在 x₀ 可导</td><td>f′(x₀) = 0</td></tr>
           <tr><td><b>罗尔</b></td><td>[a,b] 连续，(a,b) 可导，f(a) = f(b)</td><td>存在 ξ 使 f′(ξ) = 0</td></tr>
           <tr><td><b>拉格朗日</b></td><td>[a,b] 连续，(a,b) 可导</td><td>f(b) − f(a) = f′(ξ)(b − a)</td></tr>
-          <tr><td><b>柯西</b></td><td>f、g 在 [a,b] 连续，(a,b) 可导，且 g′(x) ≠ 0</td><td><span class="frac"><span class="n">f(b)−f(a)</span><span class="d">g(b)−g(a)</span></span> = <span class="frac"><span class="n">f′(ξ)</span><span class="d">g′(ξ)</span></span></td></tr>
-          <tr><td><b>泰勒</b></td><td>f 在含 x₀ 的区间内有 n+1 阶导</td><td>f(x) = Σ<sub>k=0</sub><sup>n</sup> <span class="frac"><span class="n">f<sup>(k)</sup>(x₀)</span><span class="d">k!</span></span>(x − x₀)<sup>k</sup> + R<sub>n</sub>(x)</td></tr>
+          <tr><td><b>柯西</b></td><td>f、g 在 [a,b] 连续，(a,b) 可导，且 g′(x) ≠ 0</td><td><span class="frac"><span class="fn">f(b)−f(a)</span><span class="fd">g(b)−g(a)</span></span> = <span class="frac"><span class="fn">f′(ξ)</span><span class="fd">g′(ξ)</span></span></td></tr>
+          <tr><td><b>泰勒</b></td><td>f 在含 x₀ 的区间内有 n+1 阶导</td><td>f(x) = Σ<sub>k=0</sub><sup>n</sup> <span class="frac"><span class="fn">f<sup>(k)</sup>(x₀)</span><span class="fd">k!</span></span>(x − x₀)<sup>k</sup> + R<sub>n</sub>(x)</td></tr>
         </table></div>
         <div class="callout warn"><b>三个条件一个都不能少。</b>闭区间连续用来说"能取到端点值"，开区间可导用来说"内部有导数"，f(a)=f(b) 只对罗尔需要。答题时<b>把条件逐条写出来</b>，本身就是得分点。</div>
       </div>
@@ -971,12 +987,12 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <div class="qbox"><span class="idx">例 2</span> 证明：对任意实数 a、b，|arctan a − arctan b| ≤ |a − b|。</div>
         <details><summary>看解析</summary><div class="ans">
           <p>设 f(x) = arctan x，在 a、b 之间用拉格朗日中值定理（a = b 时结论显然）：</p>
-          <p>arctan a − arctan b = f′(ξ)(a − b) = <span class="frac"><span class="n">a − b</span><span class="d">1 + ξ²</span></span>。</p>
+          <p>arctan a − arctan b = f′(ξ)(a − b) = <span class="frac"><span class="fn">a − b</span><span class="fd">1 + ξ²</span></span>。</p>
           <p>因 <span class="fx-inline">1/(1+ξ²) ≤ 1</span>，两边取绝对值即得 <b>|arctan a − arctan b| ≤ |a − b|</b>。</p>
           <p><b>套路：</b>证不等式就找"差的形式"= f(b) − f(a)，套拉氏后对 f′(ξ) 放缩。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 3</span> 设 f 在 [a,b] 连续，(a,b) 可导，且 0 &lt; a &lt; b。证明：存在 ξ, η ∈ (a,b)，使 f′(ξ) = <span class="frac"><span class="n">a + b</span><span class="d">2η</span></span> f′(η)。</div>
+        <div class="qbox"><span class="idx">例 3</span> 设 f 在 [a,b] 连续，(a,b) 可导，且 0 &lt; a &lt; b。证明：存在 ξ, η ∈ (a,b)，使 f′(ξ) = <span class="frac"><span class="fn">a + b</span><span class="fd">2η</span></span> f′(η)。</div>
         <details><summary>看解析</summary><div class="ans">
           <p><b>第一步（拉格朗日）：</b>对 f 在 [a,b] 上用拉氏，存在 ξ 使 <span class="fx-inline">f(b) − f(a) = f′(ξ)(b − a)</span>。</p>
           <p><b>第二步（柯西）：</b>对 f 与 g(x) = x² 在 [a,b] 上用柯西中值定理（g′ = 2x ≠ 0），存在 η 使</p>
@@ -986,7 +1002,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <p><b>要点：</b>"证明两个中值点"的题，标准动作是<b>同一区间、两种定理、结果相除</b>。这里搭桥的第二个函数取 x²，是为了凑出分母上的 2η。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 4</span> 用泰勒求 lim<sub>x→0</sub> <span class="frac"><span class="n">x − sin x</span><span class="d">x³</span></span></div>
+        <div class="qbox"><span class="idx">例 4</span> 用泰勒求 lim<sub>x→0</sub> <span class="frac"><span class="fn">x − sin x</span><span class="fd">x³</span></span></div>
         <details><summary>看解析</summary><div class="ans">
           <p>sin x = x − x³/6 + o(x³)，故分子 = x³/6 + o(x³)。</p>
           <p>原式 = <b>1/6</b>。</p>
@@ -1004,7 +1020,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <div class="qbox"><span class="idx">例 6</span> 求 y = ln x 在点 (1, 0) 处的曲率、曲率半径与曲率圆方程。</div>
         <details><summary>看解析</summary><div class="ans">
           <p>y′ = 1/x = 1，y″ = −1/x² = −1（在 x = 1）。</p>
-          <p>K = |−1|/(1+1)<sup>3/2</sup> = 1/(2√2) = <b>√2/4</b>，R = 1/K = <b>2√2</b>。</p>
+          <p>K = |−1|/(1+1)<sup>3/2</sup> = <span class="frac"><span class="fn">1</span><span class="fd">2√2</span></span> = <b>√2/4</b>，R = 1/K = <b>2√2</b>。</p>
           <p>y″ &lt; 0，曲线凸，曲率中心在曲线下方。单位法向量指向凹侧为 (1, −1)/√2。</p>
           <p>圆心 = (1,0) + 2√2·(1,−1)/√2 = (1+2, 0−2) = (3, −2)。</p>
           <p>曲率圆：(x − 3)² + (y + 2)² = 8。</p>
@@ -1021,7 +1037,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <div class="qbox"><span class="idx">例 8</span> 证明：当 x &gt; 0 时，ln(1 + x) &lt; x。</div>
         <details><summary>看解析</summary><div class="ans">
           <p>令 F(x) = x − ln(1+x)，F(0) = 0。</p>
-          <p>F′(x) = 1 − 1/(1+x) = x/(1+x) &gt; 0（x &gt; 0），故 F 在 (0,+∞) 严格递增。</p>
+          <p>F′(x) = 1 − <span class="frac"><span class="fn">1</span><span class="fd">1+x</span></span> = <span class="frac"><span class="fn">x</span><span class="fd">1+x</span></span> &gt; 0（x &gt; 0），故 F 在 (0,+∞) 严格递增。</p>
           <p>于是 x &gt; 0 时 F(x) &gt; F(0) = 0，即 <b>ln(1+x) &lt; x</b>。</p>
           <p><b>套路：</b>移项构造函数 → 端点值为 0 → 用单调性得不等式。</p>
         </div></details>
@@ -1041,20 +1057,20 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
       <div class="sec-head"><span class="sec-num">05</span><h2>不定积分</h2></div>
       <p class="sec-note">积分没有"通用算法"，只有<b>模式识别</b>。看到一个积分，先在脑子里过一遍：能凑微分吗 → 能换元吗 → 该分部吗 → 是有理函数吗。</p>
 
-      <div class="card">
+      <div class="card" id="itbl">
         <h3>基本积分表 <span class="tag">20 条，背到条件反射</span></h3>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>被积函数</th><th>原函数</th><th>被积函数</th><th>原函数</th></tr>
-          <tr><td>x<sup>μ</sup></td><td>x<sup>μ+1</sup>/(μ+1) + C（μ≠−1）</td><td>1/x</td><td>ln|x| + C</td></tr>
-          <tr><td>e<sup>x</sup></td><td>e<sup>x</sup> + C</td><td>a<sup>x</sup></td><td>a<sup>x</sup>/ln a + C</td></tr>
+          <tr><td>x<sup>μ</sup></td><td><span class="frac"><span class="fn">x<sup>μ+1</sup></span><span class="fd">μ+1</span></span> + C（μ≠−1）</td><td><span class="frac"><span class="fn">1</span><span class="fd">x</span></span></td><td>ln|x| + C</td></tr>
+          <tr><td>e<sup>x</sup></td><td>e<sup>x</sup> + C</td><td>a<sup>x</sup></td><td><span class="frac"><span class="fn">a<sup>x</sup></span><span class="fd">ln a</span></span> + C</td></tr>
           <tr><td>sin x</td><td>−cos x + C</td><td>cos x</td><td>sin x + C</td></tr>
           <tr><td>sec²x</td><td>tan x + C</td><td>csc²x</td><td>−cot x + C</td></tr>
           <tr><td>sec x tan x</td><td>sec x + C</td><td>csc x cot x</td><td>−csc x + C</td></tr>
           <tr><td>sec x</td><td>ln|sec x + tan x| + C</td><td>csc x</td><td>ln|csc x − cot x| + C</td></tr>
           <tr><td>tan x</td><td>−ln|cos x| + C</td><td>cot x</td><td>ln|sin x| + C</td></tr>
-          <tr><td>1/(1+x²)</td><td>arctan x + C</td><td>1/√(1−x²)</td><td>arcsin x + C</td></tr>
-          <tr><td>1/(a²+x²)</td><td>(1/a)arctan(x/a) + C</td><td>1/√(a²−x²)</td><td>arcsin(x/a) + C</td></tr>
-          <tr><td>1/(x²−a²)</td><td>(1/2a)ln|(x−a)/(x+a)| + C</td><td>1/√(x²+a²)</td><td>ln|x + √(x²+a²)| + C</td></tr>
+          <tr><td><span class="frac"><span class="fn">1</span><span class="fd">1 + x²</span></span></td><td>arctan x + C</td><td><span class="frac"><span class="fn">1</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">1−x²</span></span></span></span></td><td>arcsin x + C</td></tr>
+          <tr><td><span class="frac"><span class="fn">1</span><span class="fd">a² + x²</span></span></td><td>(1/a)arctan(x/a) + C</td><td><span class="frac"><span class="fn">1</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">a²−x²</span></span></span></span></td><td>arcsin(x/a) + C</td></tr>
+          <tr><td><span class="frac"><span class="fn">1</span><span class="fd">x² − a²</span></span></td><td>(1/2a)ln|(x−a)/(x+a)| + C</td><td><span class="frac"><span class="fn">1</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">x²+a²</span></span></span></span></td><td>ln|x + <span class="rad"><span class="sg">√</span><span class="rd">x²+a²</span></span>| + C</td></tr>
         </table></div>
         <div class="callout warn"><b>不定积分永远带 +C。</b>这不是习惯问题，漏写直接扣分。定积分才不需要 C。</div>
       </div>
@@ -1070,7 +1086,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <tr><td>cos x dx = d(sin x)，sin x dx = −d(cos x)</td><td>三角与幂混搭</td></tr>
           <tr><td>sec²x dx = d(tan x)</td><td>出现 tan x 的幂</td></tr>
           <tr><td>dx/(1+x²) = d(arctan x)</td><td>分母是 1+x² 的幂</td></tr>
-          <tr><td>dx/√(1−x²) = d(arcsin x)</td><td>含 arcsin 的复合</td></tr>
+          <tr><td><span class="frac"><span class="fn">dx</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">1−x²</span></span></span></span> = d(arcsin x)</td><td>含 arcsin 的复合</td></tr>
           <tr><td>dx/√x = 2d(√x)</td><td>含 √x</td></tr>
         </table></div>
       </div>
@@ -1079,11 +1095,11 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <h3>第二类换元 <span class="tag">去根号</span></h3>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>根式形式</th><th>代换</th><th>目的</th></tr>
-          <tr><td>√(a² − x²)</td><td>x = a sin t</td><td>用 1 − sin²t = cos²t 去根号</td></tr>
-          <tr><td>√(a² + x²)</td><td>x = a tan t</td><td>用 1 + tan²t = sec²t</td></tr>
-          <tr><td>√(x² − a²)</td><td>x = a sec t</td><td>用 sec²t − 1 = tan²t</td></tr>
-          <tr><td>√(a + bx) 等一次根式</td><td>t = √(a + bx)</td><td>整体替换，直接有理化</td></tr>
-          <tr><td>分母次数高于分子（如 1/(x√(x²+1))）</td><td>倒代换 x = 1/t</td><td>把高次搬到分子</td></tr>
+          <tr><td><span class="rad"><span class="sg">√</span><span class="rd">a² − x²</span></span></td><td>x = a sin t</td><td>用 1 − sin²t = cos²t 去根号</td></tr>
+          <tr><td><span class="rad"><span class="sg">√</span><span class="rd">a² + x²</span></span></td><td>x = a tan t</td><td>用 1 + tan²t = sec²t</td></tr>
+          <tr><td><span class="rad"><span class="sg">√</span><span class="rd">x² − a²</span></span></td><td>x = a sec t</td><td>用 sec²t − 1 = tan²t</td></tr>
+          <tr><td><span class="rad"><span class="sg">√</span><span class="rd">a + bx</span></span> 等一次根式</td><td>t = <span class="rad"><span class="sg">√</span><span class="rd">a + bx</span></span></td><td>整体替换，直接有理化</td></tr>
+          <tr><td>分母次数高于分子（如 1/(x<span class="rad"><span class="sg">√</span><span class="rd">x²+1</span></span>)）</td><td>倒代换 x = 1/t</td><td>把高次搬到分子</td></tr>
         </table></div>
         <p class="lead"><b>注意：</b>三角代换最后一定要<b>回代</b>，用直角三角形把 t 换回 x。忘记回代等于没做完。</p>
       </div>
@@ -1108,12 +1124,12 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <p><b>有理函数的四种拆分：</b></p>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>分母情形</th><th>拆法</th></tr>
-          <tr><td>不同线性因子 (x−a)(x−b)</td><td>A/(x−a) + B/(x−b)</td></tr>
+          <tr><td>不同线性因子 (x−a)(x−b)</td><td>A/(x−a) + <span class="frac"><span class="fn">B</span><span class="fd">x−b</span></span></td></tr>
           <tr><td>重根 (x−a)<sup>k</sup></td><td>A₁/(x−a) + A₂/(x−a)² + … + A<sub>k</sub>/(x−a)<sup>k</sup></td></tr>
           <tr><td>不可约二次 x²+px+q</td><td>(Ax+B)/(x²+px+q)，配方后用 arctan 或 ln</td></tr>
           <tr><td>假分式（分子次数 ≥ 分母）</td><td>先做多项式长除法，分出多项式部分</td></tr>
         </table></div>
-        <p class="lead"><b>三角有理式：</b>万能代换 <span class="fx-inline">t = tan(x/2)</span>，则 <span class="fx-inline">sin x = 2t/(1+t²)</span>，<span class="fx-inline">cos x = (1−t²)/(1+t²)</span>，<span class="fx-inline">dx = 2dt/(1+t²)</span>。这只是保底方案，能用倍角或凑微分时别用它。</p>
+        <p class="lead"><b>三角有理式：</b>万能代换 <span class="fx-inline">t = tan(x/2)</span>，则 <span class="fx-inline">sin x = <span class="frac"><span class="fn">2t</span><span class="fd">1+t²</span></span></span>，<span class="fx-inline">cos x = (1−t²)/(1+t²)</span>，<span class="fx-inline">dx = <span class="frac"><span class="fn">2dt</span><span class="fd">1+t²</span></span></span>。这只是保底方案，能用倍角或凑微分时别用它。</p>
       </div>
 
       <div class="card ex">
@@ -1124,19 +1140,19 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <p>凑微分：<span class="fx-inline">x dx = ½ d(x²)</span>，原式 = ½∫e<sup>x²</sup>d(x²) = <b>½e<sup>x²</sup> + C</b>。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 2</span> 求 ∫ <span class="frac"><span class="n">dx</span><span class="d">x² + 4x + 13</span></span></div>
+        <div class="qbox"><span class="idx">例 2</span> 求 ∫ <span class="frac"><span class="fn">dx</span><span class="fd">x² + 4x + 13</span></span></div>
         <details><summary>看解析</summary><div class="ans">
           <p>配方：x² + 4x + 13 = (x+2)² + 9。</p>
           <p>原式 = (1/3)arctan[(x+2)/3] + C。</p>
           <p><b>要点：</b>二次三项式一律先配方，再看是 arctan 型还是 ln 型。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 3</span> 求 ∫ √(a² − x²) dx（a &gt; 0）</div>
+        <div class="qbox"><span class="idx">例 3</span> 求 ∫ <span class="rad"><span class="sg">√</span><span class="rd">a² − x²</span></span> dx（a &gt; 0）</div>
         <details><summary>看解析</summary><div class="ans">
-          <p>令 x = a sin t，dx = a cos t dt，√(a²−x²) = a cos t。</p>
+          <p>令 x = a sin t，dx = a cos t dt，<span class="rad"><span class="sg">√</span><span class="rd">a²−x²</span></span> = a cos t。</p>
           <p>原式 = a²∫cos²t dt = a²∫(1+cos 2t)/2 dt = a²(t/2 + sin 2t/4) + C。</p>
-          <p>回代 <span class="fx-inline">t = arcsin(x/a)</span>，<span class="fx-inline">sin 2t = 2 sin t cos t = 2(x/a)(√(a²−x²)/a)</span>：</p>
-          <p>原式 = <b>(a²/2)arcsin(x/a) + (x/2)√(a²−x²) + C</b>。</p>
+          <p>回代 <span class="fx-inline">t = arcsin(x/a)</span>，<span class="fx-inline">sin 2t = 2 sin t cos t = 2(x/a)(<span class="rad"><span class="sg">√</span><span class="rd">a²−x²</span></span>/a)</span>：</p>
+          <p>原式 = <b>(a²/2)arcsin(x/a) + (x/2)<span class="rad"><span class="sg">√</span><span class="rd">a²−x²</span></span> + C</b>。</p>
           <p>这个结果建议直接记住，考场上能省五分钟。</p>
         </div></details>
 
@@ -1155,9 +1171,9 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <p>故 <b>I = ½e<sup>x</sup>(sin x − cos x) + C</b>。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 6</span> 求 ∫ <span class="frac"><span class="n">dx</span><span class="d">x² − a²</span></span>（a &gt; 0）</div>
+        <div class="qbox"><span class="idx">例 6</span> 求 ∫ <span class="frac"><span class="fn">dx</span><span class="fd">x² − a²</span></span>（a &gt; 0）</div>
         <details><summary>看解析</summary><div class="ans">
-          <p>部分分式：<span class="fx-inline">1/(x²−a²) = (1/2a)[1/(x−a) − 1/(x+a)]</span>。</p>
+          <p>部分分式：<span class="fx-inline">1/(x²−a²) = (1/2a)[<span class="frac"><span class="fn">1</span><span class="fd">x−a</span></span> − <span class="frac"><span class="fn">1</span><span class="fd">x+a</span></span>]</span>。</p>
           <p>原式 = (1/2a)[ln|x−a| − ln|x+a|] + C = <b>(1/2a)ln|(x−a)/(x+a)| + C</b>。</p>
         </div></details>
 
@@ -1168,9 +1184,9 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <p><b>规律：</b>奇次幂拆出一个凑微分，偶次幂用倍角降幂。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 8</span> 求 ∫ <span class="frac"><span class="n">dx</span><span class="d">1 + √x</span></span></div>
+        <div class="qbox"><span class="idx">例 8</span> 求 ∫ <span class="frac"><span class="fn">dx</span><span class="fd">1 + √x</span></span></div>
         <details><summary>看解析</summary><div class="ans">
-          <p>令 t = √x，x = t²，dx = 2t dt。原式 = ∫2t/(1+t) dt = 2∫[1 − 1/(1+t)]dt。</p>
+          <p>令 t = √x，x = t²，dx = 2t dt。原式 = ∫<span class="frac"><span class="fn">2t</span><span class="fd">1+t</span></span> dt = 2∫[1 − <span class="frac"><span class="fn">1</span><span class="fd">1+t</span></span>]dt。</p>
           <p>= 2(t − ln|1+t|) + C = <b>2√x − 2ln(1+√x) + C</b>。</p>
         </div></details>
       </div>
@@ -1192,7 +1208,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
 
       <div class="card">
         <h3>定义与可积性</h3>
-        <p><b>定义：</b>分割 → 取点 → 求和 → 取极限，<span class="fx-inline">∫<sub>a</sub><sup>b</sup>f(x)dx = lim<sub>λ→0</sub> Σ f(ξ<sub>i</sub>)Δx<sub>i</sub></span>。几何意义是<b>有向面积</b>：x 轴上方为正，下方为负。</p>
+        <p><b>定义：</b>分割 → 取点 → 求和 → 取极限，<span class="fx-inline"><span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span>f(x)dx = lim<sub>λ→0</sub> Σ f(ξ<sub>i</sub>)Δx<sub>i</sub></span>。几何意义是<b>有向面积</b>：x 轴上方为正，下方为负。</p>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>条件类型</th><th>内容</th></tr>
           <tr><td>可积的必要条件</td><td>f 在 [a,b] 上有界</td></tr>
@@ -1201,65 +1217,65 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <div class="callout"><b>常见判断：</b>"连续 ⇒ 可积"是真命题，"可积 ⇒ 连续"是假命题（有跳跃间断点仍可积）。这是选择题的高频陷阱。</div>
       </div>
 
-      <div class="card">
+      <div class="card" id="dprop">
         <h3>七条性质 <span class="tag">化简全靠它们</span></h3>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>性质</th><th>表达式</th></tr>
           <tr><td>线性</td><td>∫(αf + βg) = α∫f + β∫g</td></tr>
-          <tr><td>区间可加</td><td>∫<sub>a</sub><sup>b</sup> = ∫<sub>a</sub><sup>c</sup> + ∫<sub>c</sub><sup>b</sup></td></tr>
-          <tr><td>上下限交换</td><td>∫<sub>a</sub><sup>b</sup>f = −∫<sub>b</sub><sup>a</sup>f</td></tr>
+          <tr><td>区间可加</td><td><span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span> = <span class="itl"><span class="ig">∫</span><span class="lm"><span>c</span><span>a</span></span></span> + <span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>c</span></span></span></td></tr>
+          <tr><td>上下限交换</td><td><span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span>f = −<span class="itl"><span class="ig">∫</span><span class="lm"><span>a</span><span>b</span></span></span>f</td></tr>
           <tr><td>保号性</td><td>f ≥ 0 ⇒ ∫f ≥ 0；f ≤ g ⇒ ∫f ≤ ∫g</td></tr>
-          <tr><td>估值</td><td>m(b−a) ≤ ∫<sub>a</sub><sup>b</sup>f ≤ M(b−a)</td></tr>
-          <tr><td>绝对值</td><td>|∫<sub>a</sub><sup>b</sup>f| ≤ ∫<sub>a</sub><sup>b</sup>|f|</td></tr>
-          <tr><td>积分中值定理</td><td>f 连续 ⇒ 存在 ξ 使 ∫<sub>a</sub><sup>b</sup>f = f(ξ)(b−a)</td></tr>
+          <tr><td>估值</td><td>m(b−a) ≤ <span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span>f ≤ M(b−a)</td></tr>
+          <tr><td>绝对值</td><td>|<span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span>f| ≤ <span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span>|f|</td></tr>
+          <tr><td>积分中值定理</td><td>f 连续 ⇒ 存在 ξ 使 <span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span>f = f(ξ)(b−a)</td></tr>
         </table></div>
       </div>
 
       <div class="card">
         <h3>变限积分求导 <span class="tag">每年必考</span></h3>
-        <div class="fx" style="max-width:560px"><span class="lbl">一般形式</span><div class="body">d/dx ∫<sub>a(x)</sub><sup>b(x)</sup> f(t)dt = f(b(x))·b′(x) − f(a(x))·a′(x)</div></div>
+        <div class="fx" style="max-width:560px"><span class="lbl">一般形式</span><div class="body">d/dx <span class="itl"><span class="ig">∫</span><span class="lm"><span>b(x)</span><span>a(x)</span></span></span> f(t)dt = f(b(x))·b′(x) − f(a(x))·a′(x)</div></div>
         <div class="fgrid">
-          <div class="fx"><span class="lbl">最简</span><div class="body">d/dx ∫<sub>a</sub><sup>x</sup> f(t)dt = f(x)</div></div>
-          <div class="fx"><span class="lbl">上限是函数</span><div class="body">d/dx ∫<sub>a</sub><sup>x²</sup> f(t)dt = f(x²)·2x</div></div>
+          <div class="fx"><span class="lbl">最简</span><div class="body">d/dx <span class="itl"><span class="ig">∫</span><span class="lm"><span>x</span><span>a</span></span></span> f(t)dt = f(x)</div></div>
+          <div class="fx"><span class="lbl">上限是函数</span><div class="body">d/dx <span class="itl"><span class="ig">∫</span><span class="lm"><span>x²</span><span>a</span></span></span> f(t)dt = f(x²)·2x</div></div>
           <div class="fx"><span class="lbl">被积函数含 x</span><div class="body">若 x 与 t 可分离，先提到积分号外再求导</div></div>
         </div>
-        <div class="callout warn"><b>最常见的坑：</b>被积函数里含 x（如 <span class="fx-inline">∫<sub>0</sub><sup>x</sup> x f(t)dt</span>）时，<b>不能直接套公式</b>，要先把 x 提出去变成 <span class="fx-inline">x∫<sub>0</sub><sup>x</sup>f(t)dt</span>，再用乘积法则。</div>
+        <div class="callout warn"><b>最常见的坑：</b>被积函数里含 x（如 <span class="fx-inline"><span class="itl"><span class="ig">∫</span><span class="lm"><span>x</span><span>0</span></span></span> x f(t)dt</span>）时，<b>不能直接套公式</b>，要先把 x 提出去变成 <span class="fx-inline">x<span class="itl"><span class="ig">∫</span><span class="lm"><span>x</span><span>0</span></span></span>f(t)dt</span>，再用乘积法则。</div>
       </div>
 
       <div class="card">
         <h3>牛顿-莱布尼茨公式与计算方法</h3>
-        <div class="fx" style="max-width:420px"><span class="lbl">核心公式</span><div class="body">∫<sub>a</sub><sup>b</sup> f(x)dx = F(b) − F(a)</div></div>
+        <div class="fx" style="max-width:420px"><span class="lbl">核心公式</span><div class="body"><span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span> f(x)dx = F(b) − F(a)</div></div>
         <p class="lead"><b>前提：</b>f 在 [a,b] 上连续，F 是 f 在 [a,b] 上的一个原函数。</p>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>方法</th><th>要点</th></tr>
           <tr><td>换元法</td><td>换元<b>必须换限</b>：x = φ(t) 时下限变 φ⁻¹(a)，上限变 φ⁻¹(b)；换限后<b>不再回代</b></td></tr>
-          <tr><td>分部积分</td><td>∫<sub>a</sub><sup>b</sup>u dv = [uv]<sub>a</sub><sup>b</sup> − ∫<sub>a</sub><sup>b</sup>v du</td></tr>
+          <tr><td>分部积分</td><td><span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span>u dv = [uv]<sub>a</sub><sup>b</sup> − <span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span>v du</td></tr>
           <tr><td>奇偶性</td><td>对称区间：奇函数积分为 0，偶函数为 2 倍半区间</td></tr>
-          <tr><td>周期性</td><td>∫<sub>a</sub><sup>a+T</sup>f = ∫<sub>0</sub><sup>T</sup>f</td></tr>
+          <tr><td>周期性</td><td><span class="itl"><span class="ig">∫</span><span class="lm"><span>a+T</span><span>a</span></span></span>f = <span class="itl"><span class="ig">∫</span><span class="lm"><span>T</span><span>0</span></span></span>f</td></tr>
         </table></div>
         <div class="callout warn"><b>定积分换元的两条铁律：</b>① 换元必须换上下限，不换限直接扣分；② 换限之后<b>不要</b>再代回 x，直接算出数值。</div>
       </div>
 
       <div class="card">
         <h3>华里士公式（点火公式） <span class="tag">看到 sin<sup>n</sup> 就用</span></h3>
-        <div class="fx" style="max-width:520px"><span class="lbl">基本形式</span><div class="body">∫<sub>0</sub><sup>π/2</sup> sin<sup>n</sup>x dx = ∫<sub>0</sub><sup>π/2</sup> cos<sup>n</sup>x dx</div></div>
+        <div class="fx" style="max-width:520px"><span class="lbl">基本形式</span><div class="body"><span class="itl"><span class="ig">∫</span><span class="lm"><span>π/2</span><span>0</span></span></span> <span class="op">sin</span><sup>n</sup>x dx = <span class="itl"><span class="ig">∫</span><span class="lm"><span>π/2</span><span>0</span></span></span> <span class="op">cos</span><sup>n</sup>x dx</div></div>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>n 的奇偶</th><th>结果</th><th>例子</th></tr>
-          <tr><td>n 为偶数</td><td><span class="frac"><span class="n">(n−1)!!</span><span class="d">n!!</span></span> · <span class="frac"><span class="n">π</span><span class="d">2</span></span></td><td>∫sin²=π/4，∫sin⁴=3π/16</td></tr>
-          <tr><td>n 为奇数</td><td><span class="frac"><span class="n">(n−1)!!</span><span class="d">n!!</span></span></td><td>∫sin³=2/3，∫sin⁵=8/15</td></tr>
+          <tr><td>n 为偶数</td><td><span class="frac"><span class="fn">(n−1)!!</span><span class="fd">n!!</span></span> · <span class="frac"><span class="fn">π</span><span class="fd">2</span></span></td><td>∫sin²=π/4，∫sin⁴=3π/16</td></tr>
+          <tr><td>n 为奇数</td><td><span class="frac"><span class="fn">(n−1)!!</span><span class="fd">n!!</span></span></td><td>∫sin³=2/3，∫sin⁵=8/15</td></tr>
         </table></div>
-        <p class="lead"><b>区间推广：</b><span class="fx-inline">∫<sub>0</sub><sup>π</sup>sin<sup>n</sup>x dx = 2·(上表值)</span> 对一切 n 成立；<span class="fx-inline">∫<sub>0</sub><sup>2π</sup>sin<sup>n</sup>x dx = 4·(上表值)</span> 只对 <b>n 为偶数</b>成立，n 为奇数时积分为 0。</p>
-        <p class="lead"><b>另一个常用结论：</b><span class="fx-inline">∫<sub>0</sub><sup>π</sup> x f(sin x)dx = (π/2)∫<sub>0</sub><sup>π</sup> f(sin x)dx</span>，用来干掉积分号里的 x。</p>
+        <p class="lead"><b>区间推广：</b><span class="fx-inline"><span class="itl"><span class="ig">∫</span><span class="lm"><span>π</span><span>0</span></span></span>sin<sup>n</sup>x dx = 2·(上表值)</span> 对一切 n 成立；<span class="fx-inline"><span class="itl"><span class="ig">∫</span><span class="lm"><span>2π</span><span>0</span></span></span>sin<sup>n</sup>x dx = 4·(上表值)</span> 只对 <b>n 为偶数</b>成立，n 为奇数时积分为 0。</p>
+        <p class="lead"><b>另一个常用结论：</b><span class="fx-inline"><span class="itl"><span class="ig">∫</span><span class="lm"><span>π</span><span>0</span></span></span> x f(sin x)dx = (π/2)<span class="itl"><span class="ig">∫</span><span class="lm"><span>π</span><span>0</span></span></span> f(sin x)dx</span>，用来干掉积分号里的 x。</p>
       </div>
 
       <div class="card">
         <h3>用定积分定义求极限 <span class="tag">n 项和型</span></h3>
-        <p>看到 <span class="fx-inline">lim<sub>n→∞</sub> (1/n)Σ f(i/n)</span> 这种形状，直接认成 <span class="fx-inline">∫<sub>0</sub><sup>1</sup>f(x)dx</span>。</p>
+        <p>看到 <span class="fx-inline">lim<sub>n→∞</sub> (1/n)Σ f(i/n)</span> 这种形状，直接认成 <span class="fx-inline"><span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span>f(x)dx</span>。</p>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>和的形状</th><th>对应的积分</th></tr>
-          <tr><td>(1/n)Σ f(i/n)</td><td>∫<sub>0</sub><sup>1</sup>f(x)dx</td></tr>
-          <tr><td>(1/n)Σ f(1 + i/n)</td><td>∫<sub>1</sub><sup>2</sup>f(x)dx</td></tr>
-          <tr><td>(b−a)/n · Σ f(a + i(b−a)/n)</td><td>∫<sub>a</sub><sup>b</sup>f(x)dx</td></tr>
+          <tr><td>(1/n)Σ f(i/n)</td><td><span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span>f(x)dx</td></tr>
+          <tr><td>(1/n)Σ f(1 + i/n)</td><td><span class="itl"><span class="ig">∫</span><span class="lm"><span>2</span><span>1</span></span></span>f(x)dx</td></tr>
+          <tr><td>(b−a)/n · Σ f(a + i(b−a)/n)</td><td><span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span>f(x)dx</td></tr>
         </table></div>
       </div>
 
@@ -1267,8 +1283,8 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <h3>反常积分 <span class="tag">先判敛散再计算</span></h3>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>类型</th><th>定义</th><th>敛散判别</th></tr>
-          <tr><td>无穷限</td><td>∫<sub>a</sub><sup>∞</sup>f = lim<sub>b→∞</sub>∫<sub>a</sub><sup>b</sup>f</td><td>∫<sub>1</sub><sup>∞</sup>dx/x<sup>p</sup>：p &gt; 1 收敛，p ≤ 1 发散</td></tr>
-          <tr><td>瑕积分</td><td>被积函数在 a 或 b 处无界</td><td>∫<sub>0</sub><sup>1</sup>dx/x<sup>p</sup>：p &lt; 1 收敛，p ≥ 1 发散</td></tr>
+          <tr><td>无穷限</td><td><span class="itl"><span class="ig">∫</span><span class="lm"><span>∞</span><span>a</span></span></span>f = lim<sub>b→∞</sub><span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span>f</td><td><span class="itl"><span class="ig">∫</span><span class="lm"><span>∞</span><span>1</span></span></span>dx/x<sup>p</sup>：p &gt; 1 收敛，p ≤ 1 发散</td></tr>
+          <tr><td>瑕积分</td><td>被积函数在 a 或 b 处无界</td><td><span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span>dx/x<sup>p</sup>：p &lt; 1 收敛，p ≥ 1 发散</td></tr>
         </table></div>
         <div class="callout warn"><b>两个 p 的方向相反</b>，这是最容易记混的地方：无穷限看"p 大才收敛"，瑕点看"p 小才收敛"。</div>
       </div>
@@ -1277,70 +1293,70 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <h3>几何与物理应用</h3>
         <div class="tbl-wrap"><table class="tbl">
           <tr><th>量</th><th>公式</th><th>注意</th></tr>
-          <tr><td>平面图形面积</td><td>∫<sub>a</sub><sup>b</sup>[f(x) − g(x)]dx</td><td>上减下；先求交点定限</td></tr>
-          <tr><td>绕 x 轴旋转体体积</td><td>V = π∫<sub>a</sub><sup>b</sup> y² dx</td><td>圆盘法</td></tr>
-          <tr><td>绕 y 轴旋转体体积</td><td>V = 2π∫<sub>a</sub><sup>b</sup> x·f(x)dx</td><td>柱壳法（x ≥ 0）</td></tr>
-          <tr><td>弧长</td><td>s = ∫<sub>a</sub><sup>b</sup>√(1 + y′²)dx</td><td>参数方程用 ∫√(x′²+y′²)dt</td></tr>
-          <tr><td>平均值</td><td>ȳ = <span class="frac"><span class="n">1</span><span class="d">b−a</span></span>∫<sub>a</sub><sup>b</sup>f dx</td><td>积分中值定理的另一种说法</td></tr>
+          <tr><td>平面图形面积</td><td><span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span>[f(x) − g(x)]dx</td><td>上减下；先求交点定限</td></tr>
+          <tr><td>绕 x 轴旋转体体积</td><td>V = π<span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span> y² dx</td><td>圆盘法</td></tr>
+          <tr><td>绕 y 轴旋转体体积</td><td>V = 2π<span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span> x·f(x)dx</td><td>柱壳法（x ≥ 0）</td></tr>
+          <tr><td>弧长</td><td>s = <span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span><span class="rad"><span class="sg">√</span><span class="rd">1 + y′²</span></span>dx</td><td>参数方程用 ∫<span class="rad"><span class="sg">√</span><span class="rd">x′²+y′²</span></span>dt</td></tr>
+          <tr><td>平均值</td><td>ȳ = <span class="frac"><span class="fn">1</span><span class="fd">b−a</span></span><span class="itl"><span class="ig">∫</span><span class="lm"><span>b</span><span>a</span></span></span>f dx</td><td>积分中值定理的另一种说法</td></tr>
         </table></div>
       </div>
 
       <div class="card ex">
         <h3>典型例题</h3>
 
-        <div class="qbox"><span class="idx">例 1</span> 设 F(x) = ∫<sub>0</sub><sup>x²</sup> sin t dt，求 F′(x)。</div>
+        <div class="qbox"><span class="idx">例 1</span> 设 F(x) = <span class="itl"><span class="ig">∫</span><span class="lm"><span>x²</span><span>0</span></span></span> sin t dt，求 F′(x)。</div>
         <details><summary>看解析</summary><div class="ans">
           <p>上限是 x²，用链式：F′(x) = sin(x²)·(x²)′ = <b>2x sin(x²)</b>。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 2</span> 求 ∫<sub>0</sub><sup>1</sup> <span class="frac"><span class="n">x</span><span class="d">1 + x²</span></span> dx</div>
+        <div class="qbox"><span class="idx">例 2</span> 求 <span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span> <span class="frac"><span class="fn">x</span><span class="fd">1 + x²</span></span> dx</div>
         <details><summary>看解析</summary><div class="ans">
           <p>凑微分：x dx = ½d(1+x²)，原式 = ½[ln(1+x²)]<sub>0</sub><sup>1</sup> = <b>½ln 2</b>。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 3</span> 求 ∫<sub>−1</sub><sup>1</sup> (x³cos x + x²) dx</div>
+        <div class="qbox"><span class="idx">例 3</span> 求 <span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>−1</span></span></span> (x³cos x + x²) dx</div>
         <details><summary>看解析</summary><div class="ans">
           <p>x³cos x 是奇函数（x³ 奇、cos x 偶，奇×偶=奇），在对称区间上积分为 0。</p>
-          <p>x² 是偶函数，积分为 2∫<sub>0</sub><sup>1</sup>x²dx = 2/3。</p>
+          <p>x² 是偶函数，积分为 2<span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span>x²dx = 2/3。</p>
           <p>故原式 = <b>2/3</b>。看到对称区间第一反应就是拆奇偶。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 4</span> 求 ∫<sub>0</sub><sup>π/2</sup> sin⁴x dx</div>
+        <div class="qbox"><span class="idx">例 4</span> 求 <span class="itl"><span class="ig">∫</span><span class="lm"><span>π/2</span><span>0</span></span></span> sin⁴x dx</div>
         <details><summary>看解析</summary><div class="ans">
           <p>n = 4 为偶数，用华里士：<span class="fx-inline">(3!!/4!!)·(π/2) = (3/8)(π/2) = 3π/16</span>。</p>
           <p><b>注意：</b>双阶乘 4!! = 4×2，3!! = 3×1。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 5</span> 求 ∫<sub>0</sub><sup>4</sup> <span class="frac"><span class="n">dx</span><span class="d">1 + √x</span></span></div>
+        <div class="qbox"><span class="idx">例 5</span> 求 <span class="itl"><span class="ig">∫</span><span class="lm"><span>4</span><span>0</span></span></span> <span class="frac"><span class="fn">dx</span><span class="fd">1 + √x</span></span></div>
         <details><summary>看解析</summary><div class="ans">
           <p>令 t = √x，dx = 2t dt。x: 0→4 对应 t: 0→2（<b>换元换限</b>）。</p>
-          <p>原式 = ∫<sub>0</sub><sup>2</sup> 2t/(1+t) dt = 2[t − ln(1+t)]<sub>0</sub><sup>2</sup> = <b>2(2 − ln 3) = 4 − 2ln 3</b>。</p>
+          <p>原式 = <span class="itl"><span class="ig">∫</span><span class="lm"><span>2</span><span>0</span></span></span> <span class="frac"><span class="fn">2t</span><span class="fd">1+t</span></span> dt = 2[t − ln(1+t)]<sub>0</sub><sup>2</sup> = <b>2(2 − ln 3) = 4 − 2ln 3</b>。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 6</span> 求 lim<sub>n→∞</sub> <span class="frac"><span class="n">1</span><span class="d">n</span></span>( √(1/n) + √(2/n) + … + √(n/n) )</div>
+        <div class="qbox"><span class="idx">例 6</span> 求 lim<sub>n→∞</sub> <span class="frac"><span class="fn">1</span><span class="fd">n</span></span>( <span class="rad"><span class="sg">√</span><span class="rd">1/n</span></span> + <span class="rad"><span class="sg">√</span><span class="rd">2/n</span></span> + … + <span class="rad"><span class="sg">√</span><span class="rd">n/n</span></span> )</div>
         <details><summary>看解析</summary><div class="ans">
-          <p>写成 Σ 形式：<span class="fx-inline">(1/n)Σ<sub>i=1</sub><sup>n</sup> √(i/n)</span>，正是 ∫<sub>0</sub><sup>1</sup>√x dx。</p>
+          <p>写成 Σ 形式：<span class="fx-inline">(1/n)Σ<sub>i=1</sub><sup>n</sup> <span class="rad"><span class="sg">√</span><span class="rd">i/n</span></span></span>，正是 <span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span>√x dx。</p>
           <p>= <b>2/3</b>。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 7</span> 判断 ∫<sub>0</sub><sup>1</sup> <span class="frac"><span class="n">dx</span><span class="d">√x</span></span> 与 ∫<sub>1</sub><sup>∞</sup> <span class="frac"><span class="n">dx</span><span class="d">x²</span></span> 的敛散性，收敛的求值。</div>
+        <div class="qbox"><span class="idx">例 7</span> 判断 <span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span> <span class="frac"><span class="fn">dx</span><span class="fd">√x</span></span> 与 <span class="itl"><span class="ig">∫</span><span class="lm"><span>∞</span><span>1</span></span></span> <span class="frac"><span class="fn">dx</span><span class="fd">x²</span></span> 的敛散性，收敛的求值。</div>
         <details><summary>看解析</summary><div class="ans">
-          <p><b>第一式（瑕积分，瑕点 x=0）</b>：p = 1/2 &lt; 1，收敛。∫<sub>ε</sub><sup>1</sup>x<sup>−1/2</sup>dx = 2 − 2√ε → <b>2</b>。</p>
+          <p><b>第一式（瑕积分，瑕点 x=0）</b>：p = 1/2 &lt; 1，收敛。<span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>ε</span></span></span>x<sup>−1/2</sup>dx = 2 − 2√ε → <b>2</b>。</p>
           <p><b>第二式（无穷限）</b>：p = 2 &gt; 1，收敛。[−1/x]<sub>1</sub><sup>∞</sup> = <b>1</b>。</p>
         </div></details>
 
         <div class="qbox"><span class="idx">例 8</span> 求由 y = x² 与 y = x 围成图形的面积，以及该图形绕 x 轴旋转所得体积。</div>
         <details><summary>看解析</summary><div class="ans">
           <p><b>交点：</b>x² = x ⇒ x = 0, 1。在 (0,1) 内 x &gt; x²，故上是 y = x。</p>
-          <p><b>面积：</b>S = ∫<sub>0</sub><sup>1</sup>(x − x²)dx = 1/2 − 1/3 = <b>1/6</b>。</p>
-          <p><b>体积：</b>V = π∫<sub>0</sub><sup>1</sup>[x² − x⁴]dx = π(1/3 − 1/5) = <b>2π/15</b>。</p>
+          <p><b>面积：</b>S = <span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span>(x − x²)dx = 1/2 − 1/3 = <b>1/6</b>。</p>
+          <p><b>体积：</b>V = π<span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span>[x² − x⁴]dx = π(1/3 − 1/5) = <b>2π/15</b>。</p>
           <p><b>要点：</b>旋转体体积是"外半径² − 内半径²"，不是 (外−内)²。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 9</span> 求曲线 y = <span class="frac"><span class="n">2</span><span class="d">3</span></span>x<sup>3/2</sup> 在 [0, 3] 上的弧长。</div>
+        <div class="qbox"><span class="idx">例 9</span> 求曲线 y = <span class="frac"><span class="fn">2</span><span class="fd">3</span></span>x<sup>3/2</sup> 在 [0, 3] 上的弧长。</div>
         <details><summary>看解析</summary><div class="ans">
-          <p>y′ = x<sup>1/2</sup> = √x，故 √(1+y′²) = √(1+x)。</p>
-          <p>s = ∫<sub>0</sub><sup>3</sup>√(1+x)dx = <span class="frac"><span class="n">2</span><span class="d">3</span></span>(1+x)<sup>3/2</sup>|<sub>0</sub><sup>3</sup> = (2/3)(8 − 1) = <b>14/3</b>。</p>
+          <p>y′ = x<sup>1/2</sup> = √x，故 <span class="rad"><span class="sg">√</span><span class="rd">1+y′²</span></span> = <span class="rad"><span class="sg">√</span><span class="rd">1+x</span></span>。</p>
+          <p>s = <span class="itl"><span class="ig">∫</span><span class="lm"><span>3</span><span>0</span></span></span><span class="rad"><span class="sg">√</span><span class="rd">1+x</span></span>dx = <span class="frac"><span class="fn">2</span><span class="fd">3</span></span>(1+x)<sup>3/2</sup>|<sub>0</sub><sup>3</sup> = (2/3)(8 − 1) = <b>14/3</b>。</p>
         </div></details>
       </div>
 
@@ -1408,7 +1424,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <p>由 y(0) = 1 得 C = 0，故 <b>y = e<sup>x²</sup></b>。</p>
         </div></details>
 
-        <div class="qbox"><span class="idx">例 2</span> 求 y′ + <span class="frac"><span class="n">y</span><span class="d">x</span></span> = x（x &gt; 0）的通解。</div>
+        <div class="qbox"><span class="idx">例 2</span> 求 y′ + <span class="frac"><span class="fn">y</span><span class="fd">x</span></span> = x（x &gt; 0）的通解。</div>
         <details><summary>看解析</summary><div class="ans">
           <p>P = 1/x，Q = x。积分因子 μ = e<sup>∫(1/x)dx</sup> = x。</p>
           <p>则 (xy)′ = x·x = x²，积分得 xy = x³/3 + C。</p>
@@ -1457,23 +1473,23 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <tr><th>类别</th><th>公式</th></tr>
           <tr><td>平方关系</td><td>sin²x + cos²x = 1；1 + tan²x = sec²x；1 + cot²x = csc²x</td></tr>
           <tr><td>倍角</td><td>sin 2x = 2 sin x cos x；cos 2x = cos²x − sin²x = 1 − 2sin²x = 2cos²x − 1</td></tr>
-          <tr><td>半角（降幂）</td><td>sin²x = (1 − cos 2x)/2；cos²x = (1 + cos 2x)/2</td></tr>
-          <tr><td>万能公式</td><td>t = tan(x/2) 时：sin x = 2t/(1+t²)，cos x = (1−t²)/(1+t²)，dx = 2dt/(1+t²)</td></tr>
-          <tr><td>辅助角</td><td>a sin x + b cos x = √(a²+b²)·sin(x + φ)，其中 cos φ = a/√(a²+b²)，sin φ = b/√(a²+b²)</td></tr>
+          <tr><td>半角（降幂）</td><td>sin²x = <span class="frac"><span class="fn">1 − cos 2x</span><span class="fd">2</span></span>；cos²x = <span class="frac"><span class="fn">1 + cos 2x</span><span class="fd">2</span></span></td></tr>
+          <tr><td>万能公式</td><td>t = tan(<span class="frac"><span class="fn">x</span><span class="fd">2</span></span>) 时：sin x = <span class="frac"><span class="fn">2t</span><span class="fd">1+t²</span></span>，cos x = <span class="frac"><span class="fn">1−t²</span><span class="fd">1+t²</span></span>，dx = <span class="frac"><span class="fn">2dt</span><span class="fd">1+t²</span></span></td></tr>
+          <tr><td>辅助角</td><td>a sin x + b cos x = <span class="rad"><span class="sg">√</span><span class="rd">a² + b²</span></span> · sin(x + φ)，其中 cos φ = <span class="frac"><span class="fn">a</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">a² + b²</span></span></span></span>，sin φ = <span class="frac"><span class="fn">b</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">a² + b²</span></span></span></span></td></tr>
         </table></div>
         <p class="lead"><b>和差化积（4 条）：</b></p>
         <div class="fgrid">
-          <div class="fx"><span class="lbl">sin + sin</span><div class="body">2 sin<span class="frac"><span class="n">A+B</span><span class="d">2</span></span> cos<span class="frac"><span class="n">A−B</span><span class="d">2</span></span></div></div>
-          <div class="fx"><span class="lbl">sin − sin</span><div class="body">2 cos<span class="frac"><span class="n">A+B</span><span class="d">2</span></span> sin<span class="frac"><span class="n">A−B</span><span class="d">2</span></span></div></div>
-          <div class="fx"><span class="lbl">cos + cos</span><div class="body">2 cos<span class="frac"><span class="n">A+B</span><span class="d">2</span></span> cos<span class="frac"><span class="n">A−B</span><span class="d">2</span></span></div></div>
-          <div class="fx"><span class="lbl">cos − cos</span><div class="body">−2 sin<span class="frac"><span class="n">A+B</span><span class="d">2</span></span> sin<span class="frac"><span class="n">A−B</span><span class="d">2</span></span></div></div>
+          <div class="fx"><span class="lbl">sin + sin</span><div class="body">2 <span class="op">sin</span><span class="frac"><span class="fn">A+B</span><span class="fd">2</span></span> <span class="op">cos</span><span class="frac"><span class="fn">A−B</span><span class="fd">2</span></span></div></div>
+          <div class="fx"><span class="lbl">sin − sin</span><div class="body">2 <span class="op">cos</span><span class="frac"><span class="fn">A+B</span><span class="fd">2</span></span> <span class="op">sin</span><span class="frac"><span class="fn">A−B</span><span class="fd">2</span></span></div></div>
+          <div class="fx"><span class="lbl">cos + cos</span><div class="body">2 <span class="op">cos</span><span class="frac"><span class="fn">A+B</span><span class="fd">2</span></span> <span class="op">cos</span><span class="frac"><span class="fn">A−B</span><span class="fd">2</span></span></div></div>
+          <div class="fx"><span class="lbl">cos − cos</span><div class="body">−2 <span class="op">sin</span><span class="frac"><span class="fn">A+B</span><span class="fd">2</span></span> <span class="op">sin</span><span class="frac"><span class="fn">A−B</span><span class="fd">2</span></span></div></div>
         </div>
         <p class="lead"><b>积化和差（4 条）：</b></p>
         <div class="fgrid">
-          <div class="fx"><span class="lbl">sin·cos</span><div class="body">½[sin(A+B) + sin(A−B)]</div></div>
-          <div class="fx"><span class="lbl">cos·sin</span><div class="body">½[sin(A+B) − sin(A−B)]</div></div>
-          <div class="fx"><span class="lbl">cos·cos</span><div class="body">½[cos(A+B) + cos(A−B)]</div></div>
-          <div class="fx"><span class="lbl">sin·sin</span><div class="body">−½[cos(A+B) − cos(A−B)]</div></div>
+          <div class="fx"><span class="lbl">sin·cos</span><div class="body">½[<span class="op">sin</span>(A+B) + <span class="op">sin</span>(A−B)]</div></div>
+          <div class="fx"><span class="lbl">cos·sin</span><div class="body">½[<span class="op">sin</span>(A+B) − <span class="op">sin</span>(A−B)]</div></div>
+          <div class="fx"><span class="lbl">cos·cos</span><div class="body">½[<span class="op">cos</span>(A+B) + <span class="op">cos</span>(A−B)]</div></div>
+          <div class="fx"><span class="lbl">sin·sin</span><div class="body">−½[<span class="op">cos</span>(A+B) − <span class="op">cos</span>(A−B)]</div></div>
         </div>
         <div class="callout"><b>记忆法：</b>和差化积是"两项变乘积"，积化和差是"乘积变两项"，两者互为反操作。符号只需记 <b>cos − cos 带负号</b>、<b>sin·sin 带负号</b>。</div>
       </div>
@@ -1489,7 +1505,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <tr><td>证存在 ξ 使某式成立</td><td>罗尔 + 构造辅助函数</td></tr>
           <tr><td>证不等式</td><td>移项构造函数 + 单调性</td></tr>
           <tr><td>判断根的个数</td><td>单调区间 + 端点判号</td></tr>
-          <tr><td>积分含 √(a²−x²)</td><td>x = a sin t</td></tr>
+          <tr><td>积分含 <span class="rad"><span class="sg">√</span><span class="rd">a²−x²</span></span></td><td>x = a sin t</td></tr>
           <tr><td>积分是幂 × 指数/三角/对数</td><td>分部（反对幂三指）</td></tr>
           <tr><td>定积分含 sin<sup>n</sup> 且区间 [0, π/2]</td><td>华里士</td></tr>
           <tr><td>定积分区间对称</td><td>拆奇偶</td></tr>
@@ -1599,7 +1615,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         <div class="quiz-head"><b>全章节快速检验</b><span class="score">得分 <b id="score">0</b> / <b id="total">40</b></span></div>
 
         <div class="q" data-a="B">
-          <p class="q-t"><span class="n">1</span>lim<sub>x→0</sub> (1 − cos x) / x² =</p>
+          <p class="q-t"><span class="n">1</span>lim<sub>x→0</sub> <span class="frac"><span class="fn">1 − cos x</span><span class="fd">x²</span></span> =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>0</button>
             <button class="opt" data-k="B"><span class="k">B</span>1/2</button>
@@ -1610,7 +1626,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="B">
-          <p class="q-t"><span class="n">2</span>lim<sub>x→0</sub> (tan x − x) / x³ =</p>
+          <p class="q-t"><span class="n">2</span>lim<sub>x→0</sub> <span class="frac"><span class="fn">tan x − x</span><span class="fd">x³</span></span> =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>0</button>
             <button class="opt" data-k="B"><span class="k">B</span>1/3</button>
@@ -1632,7 +1648,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="A">
-          <p class="q-t"><span class="n">4</span>lim<sub>x→0⁺</sub> x ln x =</p>
+          <p class="q-t"><span class="n">4</span>lim<sub>x→0+</sub> x ln x =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>0</button>
             <button class="opt" data-k="B"><span class="k">B</span>1</button>
@@ -1665,7 +1681,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="A">
-          <p class="q-t"><span class="n">7</span>x = 0 是 f(x) = (sin x)/x 的</p>
+          <p class="q-t"><span class="n">7</span>x = 0 是 f(x) = <span class="frac"><span class="fn">sin x</span><span class="fd">x</span></span> 的</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>可去间断点</button>
             <button class="opt" data-k="B"><span class="k">B</span>跳跃间断点</button>
@@ -1676,7 +1692,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="C">
-          <p class="q-t"><span class="n">8</span>x = 1 是 f(x) = 1/(x − 1) 的</p>
+          <p class="q-t"><span class="n">8</span>x = 1 是 f(x) = <span class="frac"><span class="fn">1</span><span class="fd">x − 1</span></span> 的</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>可去间断点</button>
             <button class="opt" data-k="B"><span class="k">B</span>跳跃间断点</button>
@@ -1738,7 +1754,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
             <button class="opt" data-k="C"><span class="k">C</span>2</button>
             <button class="opt" data-k="D"><span class="k">D</span>3</button>
           </div>
-          <div class="why">dy/dx = y′(t)/x′(t) = 3t²/(2t) = 3t/2，t = 1 时为 3/2。</div>
+          <div class="why">dy/dx = y′(t)/x′(t) = <span class="frac"><span class="fn">3t²</span><span class="fd">2t</span></span> = 3t/2，t = 1 时为 3/2。</div>
         </div>
 
         <div class="q" data-a="A">
@@ -1756,11 +1772,11 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
           <p class="q-t"><span class="n">15</span>d(arcsin x) =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>dx/(1 + x²)</button>
-            <button class="opt" data-k="B"><span class="k">B</span>−dx/√(1 − x²)</button>
-            <button class="opt" data-k="C"><span class="k">C</span>dx/√(1 − x²)</button>
-            <button class="opt" data-k="D"><span class="k">D</span>√(1 − x²)dx</button>
+            <button class="opt" data-k="B"><span class="k">B</span>−<span class="frac"><span class="fn">dx</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">1 − x²</span></span></span></span></button>
+            <button class="opt" data-k="C"><span class="k">C</span><span class="frac"><span class="fn">dx</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">1 − x²</span></span></span></span></button>
+            <button class="opt" data-k="D"><span class="k">D</span><span class="rad"><span class="sg">√</span><span class="rd">1 − x²</span></span>dx</button>
           </div>
-          <div class="why">(arcsin x)′ = 1/√(1−x²)，负号是 arccos 的。</div>
+          <div class="why">(arcsin x)′ = <span class="frac"><span class="fn">1</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">1−x²</span></span></span></span>，负号是 arccos 的。</div>
         </div>
 
         <div class="q" data-a="D">
@@ -1793,7 +1809,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
             <button class="opt" data-k="C"><span class="k">C</span>√2/4</button>
             <button class="opt" data-k="D"><span class="k">D</span>2</button>
           </div>
-          <div class="why">y′ = 1，y″ = −1，K = |−1|/(1+1)<sup>3/2</sup> = 1/(2√2) = √2/4。</div>
+          <div class="why">y′ = 1，y″ = −1，K = |−1|/(1+1)<sup>3/2</sup> = <span class="frac"><span class="fn">1</span><span class="fd">2√2</span></span> = √2/4。</div>
         </div>
 
         <div class="q" data-a="B">
@@ -1819,14 +1835,14 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="A">
-          <p class="q-t"><span class="n">21</span>∫ <span class="frac"><span class="n">dx</span><span class="d">1 + x²</span></span> =</p>
+          <p class="q-t"><span class="n">21</span>∫ <span class="frac"><span class="fn">dx</span><span class="fd">1 + x²</span></span> =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>arctan x + C</button>
             <button class="opt" data-k="B"><span class="k">B</span>ln(1 + x²) + C</button>
             <button class="opt" data-k="C"><span class="k">C</span>arcsin x + C</button>
             <button class="opt" data-k="D"><span class="k">D</span>1/(1 + x²) + C</button>
           </div>
-          <div class="why">基本积分表：∫dx/(1+x²) = arctan x + C。</div>
+          <div class="why">基本积分表：∫<span class="frac"><span class="fn">dx</span><span class="fd">1+x²</span></span> = arctan x + C。</div>
         </div>
 
         <div class="q" data-a="B">
@@ -1863,18 +1879,18 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="A">
-          <p class="q-t"><span class="n">25</span>∫ <span class="frac"><span class="n">dx</span><span class="d">x² − 1</span></span> =</p>
+          <p class="q-t"><span class="n">25</span>∫ <span class="frac"><span class="fn">dx</span><span class="fd">x² − 1</span></span> =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>½ln|(x−1)/(x+1)| + C</button>
             <button class="opt" data-k="B"><span class="k">B</span>ln|x² − 1| + C</button>
             <button class="opt" data-k="C"><span class="k">C</span>arctan x + C</button>
             <button class="opt" data-k="D"><span class="k">D</span>½ln|(x+1)/(x−1)| + C</button>
           </div>
-          <div class="why">部分分式 1/(x²−1) = ½[1/(x−1) − 1/(x+1)]，积分即得。</div>
+          <div class="why">部分分式 <span class="frac"><span class="fn">1</span><span class="fd">x²−1</span></span> = ½[<span class="frac"><span class="fn">1</span><span class="fd">x−1</span></span> − <span class="frac"><span class="fn">1</span><span class="fd">x+1</span></span>]，积分即得。</div>
         </div>
 
         <div class="q" data-a="B">
-          <p class="q-t"><span class="n">26</span>∫<sub>0</sub><sup>π/2</sup> sin³x dx =</p>
+          <p class="q-t"><span class="n">26</span><span class="itl"><span class="ig">∫</span><span class="lm"><span>π/2</span><span>0</span></span></span> sin³x dx =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>π/4</button>
             <button class="opt" data-k="B"><span class="k">B</span>2/3</button>
@@ -1885,7 +1901,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="C">
-          <p class="q-t"><span class="n">27</span>∫<sub>0</sub><sup>π/2</sup> sin²x dx =</p>
+          <p class="q-t"><span class="n">27</span><span class="itl"><span class="ig">∫</span><span class="lm"><span>π/2</span><span>0</span></span></span> sin²x dx =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>1/2</button>
             <button class="opt" data-k="B"><span class="k">B</span>1</button>
@@ -1896,7 +1912,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="A">
-          <p class="q-t"><span class="n">28</span>∫<sub>−1</sub><sup>1</sup> x³cos x dx =</p>
+          <p class="q-t"><span class="n">28</span><span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>−1</span></span></span> x³cos x dx =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>0</button>
             <button class="opt" data-k="B"><span class="k">B</span>1</button>
@@ -1907,7 +1923,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="B">
-          <p class="q-t"><span class="n">29</span><span class="frac"><span class="n">d</span><span class="d">dx</span></span>∫<sub>0</sub><sup>x²</sup> e<sup>t</sup> dt =</p>
+          <p class="q-t"><span class="n">29</span><span class="frac"><span class="fn">d</span><span class="fd">dx</span></span><span class="itl"><span class="ig">∫</span><span class="lm"><span>x²</span><span>0</span></span></span> e<sup>t</sup> dt =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>e<sup>x²</sup></button>
             <button class="opt" data-k="B"><span class="k">B</span>2x e<sup>x²</sup></button>
@@ -1918,7 +1934,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="C">
-          <p class="q-t"><span class="n">30</span>∫<sub>0</sub><sup>1</sup> x e<sup>x</sup> dx =</p>
+          <p class="q-t"><span class="n">30</span><span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span> x e<sup>x</sup> dx =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>e − 1</button>
             <button class="opt" data-k="B"><span class="k">B</span>e</button>
@@ -1929,7 +1945,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="B">
-          <p class="q-t"><span class="n">31</span>∫<sub>1</sub><sup>∞</sup> dx/x<sup>p</sup> 收敛的充要条件是</p>
+          <p class="q-t"><span class="n">31</span><span class="itl"><span class="ig">∫</span><span class="lm"><span>∞</span><span>1</span></span></span> <span class="frac"><span class="fn">dx</span><span class="fd">x<sup>p</sup></span></span> 收敛的充要条件是</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>p &lt; 1</button>
             <button class="opt" data-k="B"><span class="k">B</span>p &gt; 1</button>
@@ -1940,7 +1956,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="A">
-          <p class="q-t"><span class="n">32</span>∫<sub>0</sub><sup>1</sup> dx/√x =</p>
+          <p class="q-t"><span class="n">32</span><span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span> <span class="frac"><span class="fn">dx</span><span class="fd"><span class="rad"><span class="sg">√</span><span class="rd">x</span></span></span></span> =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>2</button>
             <button class="opt" data-k="B"><span class="k">B</span>1</button>
@@ -1958,7 +1974,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
             <button class="opt" data-k="C"><span class="k">C</span>1/4</button>
             <button class="opt" data-k="D"><span class="k">D</span>1/6</button>
           </div>
-          <div class="why">交点 x = 0, 1。∫<sub>0</sub><sup>1</sup>(x − x²)dx = 1/2 − 1/3 = 1/6。</div>
+          <div class="why">交点 x = 0, 1。<span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span>(x − x²)dx = 1/2 − 1/3 = 1/6。</div>
         </div>
 
         <div class="q" data-a="B">
@@ -1969,7 +1985,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
             <button class="opt" data-k="C"><span class="k">C</span>π/4</button>
             <button class="opt" data-k="D"><span class="k">D</span>π</button>
           </div>
-          <div class="why">V = π∫<sub>0</sub><sup>1</sup>x²dx = π/3。这是圆锥，也可用 (1/3)πr²h 验证。</div>
+          <div class="why">V = π<span class="itl"><span class="ig">∫</span><span class="lm"><span>1</span><span>0</span></span></span>x²dx = π/3。这是圆锥，也可用 (1/3)πr²h 验证。</div>
         </div>
 
         <div class="q" data-a="A">
@@ -2017,7 +2033,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="B">
-          <p class="q-t"><span class="n">39</span>lim<sub>x→0</sub> <span class="frac"><span class="n">∫<sub>0</sub><sup>x</sup> sin t dt</span><span class="d">x²</span></span> =</p>
+          <p class="q-t"><span class="n">39</span>lim<sub>x→0</sub> <span class="frac"><span class="fn"><span class="itl"><span class="ig">∫</span><span class="lm"><span>x</span><span>0</span></span></span> sin t dt</span><span class="fd">x²</span></span> =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>0</button>
             <button class="opt" data-k="B"><span class="k">B</span>1/2</button>
@@ -2028,7 +2044,7 @@ html[data-theme="dark"] .mm-stage{--mc1:#fbbf24;--mc2:#22d3ee;--mc3:#a78bfa;--mc
         </div>
 
         <div class="q" data-a="C">
-          <p class="q-t"><span class="n">40</span>∫<sub>0</sub><sup>2π</sup> sin²x dx =</p>
+          <p class="q-t"><span class="n">40</span><span class="itl"><span class="ig">∫</span><span class="lm"><span>2π</span><span>0</span></span></span> sin²x dx =</p>
           <div class="opts">
             <button class="opt" data-k="A"><span class="k">A</span>π/2</button>
             <button class="opt" data-k="B"><span class="k">B</span>π/4</button>
